@@ -987,4 +987,7 @@ export const ja: LocaleMessages = {
   "launch.event.meco": "メインエンジン停止",
   "launch.event.stageSep": "段間分離",
   "launch.disclaimer": "NASA Artemis II と SLS のマイルストーンを丸めた値 · 概念上の機体 · 時間は圧縮",
+  "screen.enter": "全画面",
+  "screen.exit": "全画面を終了",
+  "screen.iosTip": "iPhone では「共有」をタップし、「ホーム画面に追加」を選んでから、そこから MARS 2100 を開くと全画面で遊べます。",
 };

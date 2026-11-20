@@ -993,4 +993,7 @@ export const en = {
   "launch.event.meco": "Main engine cutoff",
   "launch.event.stageSep": "Stage separation",
   "launch.disclaimer": "rounded from NASA Artemis II and SLS milestones · conceptual vehicle · time compressed",
+  "screen.enter": "Full screen",
+  "screen.exit": "Exit full screen",
+  "screen.iosTip": "On iPhone: tap Share, then “Add to Home Screen”, and open MARS 2100 from there to play full screen.",
 } as const;

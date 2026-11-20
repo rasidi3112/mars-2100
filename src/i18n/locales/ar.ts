@@ -1013,4 +1013,7 @@ export const ar: LocaleMessages = {
   "launch.event.meco": "إطفاء المحركات الرئيسية",
   "launch.event.stageSep": "انفصال المراحل",
   "launch.disclaimer": "مقرَّبة من محطات NASA Artemis II و SLS · مركبة تصوّرية · الزمن مضغوط",
+  "screen.enter": "ملء الشاشة",
+  "screen.exit": "الخروج من ملء الشاشة",
+  "screen.iosTip": "على iPhone: اضغط مشاركة، ثم «إضافة إلى الشاشة الرئيسية»، وافتح MARS 2100 من هناك للعب بملء الشاشة.",
 };

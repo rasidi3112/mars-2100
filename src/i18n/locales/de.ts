@@ -987,4 +987,7 @@ export const de: LocaleMessages = {
   "launch.event.meco": "Brennschluss der Haupttriebwerke",
   "launch.event.stageSep": "Stufentrennung",
   "launch.disclaimer": "gerundet nach Meilensteinen von NASA Artemis II und SLS · konzeptionelles Fahrzeug · Zeit gerafft",
+  "screen.enter": "Vollbild",
+  "screen.exit": "Vollbild beenden",
+  "screen.iosTip": "Auf dem iPhone: Tippe auf Teilen, dann auf „Zum Home-Bildschirm“, und öffne MARS 2100 von dort, um im Vollbild zu spielen.",
 };

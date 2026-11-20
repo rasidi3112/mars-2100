@@ -40,6 +40,7 @@ The simulator runs in any current browser with WebGL 2, with touch, mouse or key
 
 - **Layout.** Phones held upright get their own layout (panels at the bottom, larger touch targets). A phone held sideways, or any window shorter than 540 px, gets the full layout drawn smaller, so nothing is cut off. Screens of 2400 × 1300 px and larger get it drawn larger, so text stays readable.
 - **Speed.** The render resolution follows the frame rate: it steps down when frames take too long (older phones, integrated graphics) and back up when there is headroom. Small screens also load smaller textures (1–2 K instead of 2–4 K), fewer smoke puffs and a lighter cloud shader.
+- **Full screen.** The ⛶ button next to ♪ (or the `F` key) fills the whole screen and hides the browser bars, on desktop browsers, Android phones and tablets, and iPad. Safari on iPhone does not let any web page go full screen; there the button explains how to add the game to the home screen, where it opens full screen. Opened from the home screen, the button is hidden because the game is already full screen.
 - **Install.** The page has a web app manifest, so a phone or tablet can add it to the home screen and open it full screen. It still needs a connection to load; there is no offline mode.
 - **Motion.** With the system setting *reduce motion*, the launch film becomes three still pictures, camera shake is off and the steering check is skipped.
 
@@ -66,7 +67,7 @@ You can skip or replay the landing at any time. A replay never changes the outpo
 
 **For young learners.** A SIMPLE / DETAILED switch in the top bar changes the reading level. SIMPLE is the default and uses everyday words. DETAILED shows the technical wording. Both modes use the same numbers and rules. The help panel (`?`) includes a "Words to know" glossary.
 
-**Sound.** A small soundtrack and sound effects are generated in the browser with the Web Audio API, so there are no audio files. Sound starts after your first click or key press. The ♪ button mutes it, and the choice is remembered in this browser.
+**Sound.** The soundtrack is synthesised in the browser with the Web Audio API, so there are no audio files. It uses the same palette as the promo video: a slow chord pad that moves with the story (D minor at the pad, B♭ as the rocket climbs, F after booster separation, C in space, B♭ for entry and landing, D major at the outpost), sea wind before ignition, a countdown pulse, an engine rumble that follows the rocket's thrust, and a low boom at liftoff and at each staging event. Sound starts after your first click or key press. The ♪ button mutes it, and the choice is remembered in this browser.
 
 **Bonus goals and replay value.** Four optional goals (Lean mission, Low dose, Lights on, Growing food) are shown while planning and tracked live during survival. The report scores them and lists your last runs in this browser, with a "New personal best" badge. Run history is kept in local browser storage only. The game works the same if storage is blocked.
 

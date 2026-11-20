@@ -987,4 +987,7 @@ export const it: LocaleMessages = {
   "launch.event.meco": "Spegnimento dei motori principali",
   "launch.event.stageSep": "Separazione degli stadi",
   "launch.disclaimer": "arrotondato dalle tappe di NASA Artemis II e SLS · veicolo concettuale · tempo compresso",
+  "screen.enter": "Schermo intero",
+  "screen.exit": "Esci da schermo intero",
+  "screen.iosTip": "Su iPhone: tocca Condividi, poi “Aggiungi alla schermata Home”, e apri MARS 2100 da lì per giocare a schermo intero.",
 };

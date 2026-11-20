@@ -18,6 +18,7 @@ import { ColdOpen, LaunchTelemetry } from './hud/ColdOpen';
 import { launchLive, type LaunchBeat } from './mission/launch';
 import { ShareView } from './hud/ShareView';
 import { SoundToggle } from './hud/SoundToggle';
+import { FullscreenToggle, toggleFullscreen } from './hud/FullscreenToggle';
 import { SteerPad } from './hud/SteerPad';
 import { PhasePanel } from './hud/PhasePanel';
 import { MissionReport } from './hud/MissionReport';
@@ -226,6 +227,8 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
         setSourcesOpen(false);
         setHelpOpen(false);
         setSelectedId(null);
+      } else if (event.key.toLowerCase() === 'f' && !event.repeat) {
+        void toggleFullscreen();
       } else if (event.key.toLowerCase() === 'b' && inSettlement && settlement?.phase === 'CRISIS' && !stormPending) {
         setBuildOpen((open) => !open);
         setSelectedId(null);
@@ -314,6 +317,7 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
             {settlement && <span className={'crew-chip u ' + (warnings.some((w) => w.level === 'critical') ? 'risk' : 'secure')}><span />{warnings.some((w) => w.level === 'critical') ? tr.t('nav.crewAtRisk') : tr.t('nav.crewSecure')}</span>}
             {inSettlement && <button className="text-button u" onClick={replay} title={tr.t('nav.replayTitle')}>{tr.t('nav.replay')}</button>}
             <SoundToggle />
+            <FullscreenToggle />
             <LanguagePicker />
             <button className="reading-toggle" onClick={toggleReading} aria-label={reading === 'simple' ? tr.t('nav.reading.ariaSimple') : tr.t('nav.reading.ariaDetailed')} title={tr.t('nav.reading.title')}><span className={'u' + (reading === 'simple' ? ' is-on' : '')}>{tr.t('nav.reading.simple')}</span><span className={'u' + (reading === 'detailed' ? ' is-on' : '')}>{tr.t('nav.reading.detailed')}</span></button>
             <button className="icon-button" title={tr.t('nav.help')} aria-label={tr.t('nav.help')} onClick={() => setHelpOpen(!helpOpen)}>?</button>
@@ -331,6 +335,7 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
       {(stage === 'APPROACH' || stage === 'SITE_SELECT') && (
         <div className="corner-controls">
           <SoundToggle />
+          <FullscreenToggle />
           <LanguagePicker />
           {stage === 'APPROACH' && <button className="skip-button u" type="button" onClick={() => dispatchLanding({ type: 'SKIP' })}>{tr.t('approach.skip')} <span>⏭</span></button>}
         </div>

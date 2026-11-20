@@ -987,4 +987,7 @@ export const id: LocaleMessages = {
   "launch.event.meco": "Mesin utama padam",
   "launch.event.stageSep": "Pemisahan tingkat",
   "launch.disclaimer": "dibulatkan dari tonggak NASA Artemis II dan SLS · wahana konseptual · waktu dipadatkan",
+  "screen.enter": "Layar penuh",
+  "screen.exit": "Keluar dari layar penuh",
+  "screen.iosTip": "Di iPhone: ketuk Bagikan, lalu “Tambahkan ke Layar Utama”, dan buka MARS 2100 dari sana untuk bermain layar penuh.",
 };

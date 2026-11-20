@@ -987,4 +987,7 @@ export const ptBR: LocaleMessages = {
   "launch.event.meco": "Corte dos motores principais",
   "launch.event.stageSep": "Separação dos estágios",
   "launch.disclaimer": "arredondado a partir de marcos da NASA Artemis II e do SLS · veículo conceitual · tempo comprimido",
+  "screen.enter": "Tela cheia",
+  "screen.exit": "Sair da tela cheia",
+  "screen.iosTip": "No iPhone: toque em Compartilhar, depois em “Adicionar à Tela de Início”, e abra o MARS 2100 por lá para jogar em tela cheia.",
 };

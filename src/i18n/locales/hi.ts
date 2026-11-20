@@ -987,4 +987,7 @@ export const hi: LocaleMessages = {
   "launch.event.meco": "मुख्य इंजन बंद",
   "launch.event.stageSep": "चरण अलग",
   "launch.disclaimer": "NASA Artemis II और SLS के पड़ावों से पूर्णांकित · वैचारिक यान · समय संक्षिप्त",
+  "screen.enter": "पूरी स्क्रीन",
+  "screen.exit": "पूरी स्क्रीन से बाहर",
+  "screen.iosTip": "iPhone पर: शेयर दबाएँ, फिर “होम स्क्रीन में जोड़ें” चुनें, और पूरी स्क्रीन पर खेलने के लिए वहीं से MARS 2100 खोलें।",
 };

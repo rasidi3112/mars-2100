@@ -8,6 +8,7 @@ import { useT, type Translator } from '../i18n';
 import { edlEventText, evidenceLabel, evidenceLetter, siteFact, siteText } from '../i18n/format';
 import { ContractPicker } from './ContractPicker';
 import { SoundToggle } from './SoundToggle';
+import { FullscreenToggle } from './FullscreenToggle';
 
 export function EvidenceTag({ tag }: { tag: Evidence }) {
   const tr = useT();
@@ -182,6 +183,7 @@ export function CinematicHUD({ landing, onSkip, onChoose }: { landing: LandingSt
       <div className="edl-disclaimer"><span className="u">{tr.t('edl.disclaimerLead')}</span> · {tr.t('edl.disclaimer')}</div>
       <div className="corner-controls">
         <SoundToggle />
+        <FullscreenToggle />
         <button className="skip-button u" type="button" onClick={onSkip}>{landing.trajectory ? tr.t('edl.skipLanding') : tr.t('edl.skipToDecision')} <span>⏭</span></button>
       </div>
       {landing.stage === 'DESCENT' && !landing.trajectory && flags.awaiting && <TrajectoryDecision site={site} onChoose={onChoose} />}

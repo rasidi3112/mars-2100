@@ -987,4 +987,7 @@ export const zhHans: LocaleMessages = {
   "launch.event.meco": "主发动机关机",
   "launch.event.stageSep": "级间分离",
   "launch.disclaimer": "根据 NASA Artemis II 和 SLS 的里程碑取整 · 概念飞行器 · 时间已压缩",
+  "screen.enter": "全屏",
+  "screen.exit": "退出全屏",
+  "screen.iosTip": "在 iPhone 上：点按“共享”，再点“添加到主屏幕”，然后从主屏幕打开 MARS 2100 即可全屏游玩。",
 };

@@ -988,4 +988,7 @@ export const ko: LocaleMessages = {
   "launch.event.meco": "주 엔진 정지",
   "launch.event.stageSep": "단 분리",
   "launch.disclaimer": "NASA Artemis II 및 SLS 주요 시점을 반올림 · 개념 비행체 · 시간 압축",
+  "screen.enter": "전체 화면",
+  "screen.exit": "전체 화면 종료",
+  "screen.iosTip": "iPhone에서는 공유를 누른 뒤 “홈 화면에 추가”를 선택하고, 거기서 MARS 2100을 열면 전체 화면으로 플레이할 수 있습니다.",
 };

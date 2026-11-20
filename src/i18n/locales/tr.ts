@@ -988,4 +988,7 @@ export const tr: LocaleMessages = {
   "launch.event.meco": "Ana motorlar kapandı",
   "launch.event.stageSep": "Kademe ayrılması",
   "launch.disclaimer": "NASA Artemis II ve SLS kilometre taşlarından yuvarlanmıştır · kavramsal araç · zaman sıkıştırılmıştır",
+  "screen.enter": "Tam ekran",
+  "screen.exit": "Tam ekrandan çık",
+  "screen.iosTip": "iPhone’da: Paylaş’a, ardından “Ana Ekrana Ekle”ye dokun ve tam ekran oynamak için MARS 2100’ü oradan aç.",
 };

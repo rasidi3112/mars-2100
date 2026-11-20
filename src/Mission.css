@@ -965,3 +965,9 @@ ul.phase-learn { display: grid; gap: 8px; margin: 8px 0 0; padding: 10px 0 0; li
 }
 /* Short or very large windows: the same layout, drawn smaller or larger (see hud/uiScale.ts). */
 .mars-app.is-scaled { width: calc(100vw / var(--ui-scale)); height: calc(100dvh / var(--ui-scale)); min-height: 0; transform: scale(var(--ui-scale)); transform-origin: 0 0; }
+
+/* Full screen button and the iPhone hint (see hud/FullscreenToggle.tsx). */
+.fullscreen-wrap { position: relative; display: inline-flex; }
+.fullscreen-toggle svg { display: block; margin: auto; }
+.fullscreen-tip { position: fixed; z-index: 30; top: 64px; right: 12px; width: min(300px, calc(100% - 24px)); padding: 10px 12px; border: 1px solid rgba(240, 195, 142, .45); color: #f6ecdf; background: rgba(18, 14, 12, .94); font: 400 .7rem/1.45 var(--sans, Inter, sans-serif); text-align: start; box-shadow: 0 8px 30px rgba(0, 0, 0, .4); cursor: pointer; animation: fade-in .2s ease both; }
+@media (max-height: 500px) { .fullscreen-tip { top: 64px; right: auto; left: 50%; transform: translateX(-50%); } }

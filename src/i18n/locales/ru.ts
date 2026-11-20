@@ -1000,4 +1000,7 @@ export const ru: LocaleMessages = {
   "launch.event.meco": "Отключение главных двигателей",
   "launch.event.stageSep": "Разделение ступеней",
   "launch.disclaimer": "округлено по этапам NASA Artemis II и SLS · концептуальный аппарат · время сжато",
+  "screen.enter": "Во весь экран",
+  "screen.exit": "Выйти из полноэкранного режима",
+  "screen.iosTip": "На iPhone: нажми «Поделиться», затем «На экран „Домой“» и открой MARS 2100 оттуда, чтобы играть во весь экран.",
 };

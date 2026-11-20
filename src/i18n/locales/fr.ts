@@ -988,4 +988,7 @@ export const fr: LocaleMessages = {
   "launch.event.meco": "Arrêt des moteurs principaux",
   "launch.event.stageSep": "Séparation des étages",
   "launch.disclaimer": "arrondi d’après les jalons NASA Artemis II et SLS · véhicule conceptuel · temps compressé",
+  "screen.enter": "Plein écran",
+  "screen.exit": "Quitter le plein écran",
+  "screen.iosTip": "Sur iPhone : touchez Partager, puis « Sur l’écran d’accueil », et ouvrez MARS 2100 depuis là pour jouer en plein écran.",
 };

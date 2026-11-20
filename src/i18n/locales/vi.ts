@@ -987,4 +987,7 @@ export const vi: LocaleMessages = {
   "launch.event.meco": "Tắt động cơ chính",
   "launch.event.stageSep": "Tách tầng",
   "launch.disclaimer": "làm tròn từ các mốc của NASA Artemis II và SLS · phương tiện mang tính khái niệm · thời gian được nén",
+  "screen.enter": "Toàn màn hình",
+  "screen.exit": "Thoát toàn màn hình",
+  "screen.iosTip": "Trên iPhone: chạm Chia sẻ, rồi “Thêm vào MH chính”, và mở MARS 2100 từ đó để chơi toàn màn hình.",
 };
