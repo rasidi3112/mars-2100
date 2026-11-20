@@ -1,10 +1,45 @@
-// Small Web Audio bed. No downloaded files. Silent until the first gesture,
-// and the mute choice is stored apart from language, reading level and run history.
+// Web Audio soundtrack. No downloaded files: everything is synthesised in the browser.
+// Silent until the first gesture; the mute choice is stored apart from language, reading level
+// and run history.
+//
+// The palette is the same as the promo video's soundtrack: a slow chord pad that moves with the
+// story (D minor at the pad, B♭ as the rocket climbs, F after booster separation, C in space,
+// B♭ again for entry and landing, D major at the outpost), sea wind at the pad, a countdown
+// pulse, an engine rumble that follows the rocket's thrust, and a low thump at each staging event.
+
+import { MET, launchLive } from '../mission/launch';
 
 const STORAGE_KEY = 'mars2100.audio.v1';
 
 export type AudioBed = 'pad' | 'launch' | 'transit' | 'approach' | 'entry' | 'descent' | 'surface' | 'storm' | 'silent';
 export type AudioCue = 'plasma' | 'chute' | 'engine' | 'thump';
+
+type ChordId = 'dmin' | 'bb' | 'f' | 'c' | 'bbLow' | 'dmaj';
+type LayerId = 'wind' | 'rumble' | 'roar' | 'rush' | 'hiss' | 'storm';
+
+// Notes in Hz, low to high, and a loudness for each chord.
+const CHORDS: Record<ChordId, { notes: number[]; level: number }> = {
+  dmin: { notes: [73.42, 146.83, 220.0, 349.23], level: 1 }, // D2 D3 A3 F4
+  bb: { notes: [116.54, 146.83, 174.61, 466.16], level: 1 }, // B♭2 D3 F3 B♭4
+  f: { notes: [87.31, 110.0, 130.81, 261.63], level: 1 }, // F2 A2 C3 C4
+  c: { notes: [65.41, 130.81, 196.0, 329.63], level: 1.2 }, // C2 C3 G3 E4
+  bbLow: { notes: [58.27, 116.54, 174.61, 293.66], level: 0.9 }, // B♭1 B♭2 F3 D4
+  dmaj: { notes: [73.42, 146.83, 220.0, 369.99, 587.33], level: 0.9 }, // D2 D3 A3 F♯4 D5
+};
+
+// What each bed plays, apart from the launch, which follows the rocket (see followLaunch).
+const BEDS: Record<Exclude<AudioBed, 'pad' | 'launch'>, { chord: ChordId | null; chordLevel: number; layers: Partial<Record<LayerId, number>> }> = {
+  transit: { chord: 'c', chordLevel: 1, layers: {} },
+  approach: { chord: 'c', chordLevel: 1, layers: {} },
+  entry: { chord: 'bbLow', chordLevel: 1, layers: { rush: 0.2 } },
+  descent: { chord: 'bbLow', chordLevel: 1, layers: { hiss: 0.07 } },
+  surface: { chord: 'dmaj', chordLevel: 0.75, layers: { wind: 0.025 } },
+  storm: { chord: 'dmin', chordLevel: 0.55, layers: { storm: 1 } },
+  silent: { chord: null, chordLevel: 0, layers: {} },
+};
+
+const VOICE = 0.042; // gain of one oscillator of one chord note
+const CHORD_FADE = 0.9; // time constant (s) of a chord change
 
 function readMuted() {
   try {
@@ -22,6 +57,13 @@ function writeMuted(muted: boolean) {
   }
 }
 
+const smooth = (x: number, a: number, b: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+interface ChordVoice { id: ChordId; gain: GainNode; sources: OscillatorNode[] }
+
 class MissionAudio {
   muted = false;
   private unlocked = false;
@@ -29,9 +71,14 @@ class MissionAudio {
   private bed: AudioBed = 'silent';
   private ctx: AudioContext | null = null;
   private master: GainNode | null = null;
-  private bedGain: GainNode | null = null;
-  private nodes: AudioNode[] = [];
+  private mix: GainNode | null = null;
   private noise: AudioBuffer | null = null;
+  private brown: AudioBuffer | null = null;
+  private wave: PeriodicWave | null = null;
+  private layers: Partial<Record<LayerId, GainNode>> = {};
+  private chord: ChordVoice | null = null;
+  private follow = 0;
+  private launchState = { clock: Number.NEGATIVE_INFINITY, met: -1, beat: '' };
   private lastCue = '';
   private lastCueAt = 0;
 
@@ -45,26 +92,14 @@ class MissionAudio {
   }
 
   unlock() {
-    const AudioCtx = window.AudioContext;
+    const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioCtx) return;
-    if (!this.ctx) {
-      this.ctx = new AudioCtx();
-      this.master = this.ctx.createGain();
-      this.master.gain.value = 0;
-      this.master.connect(this.ctx.destination);
-      this.bedGain = this.ctx.createGain();
-      this.bedGain.gain.value = 0;
-      this.bedGain.connect(this.master);
-      const length = this.ctx.sampleRate;
-      this.noise = this.ctx.createBuffer(1, length, this.ctx.sampleRate);
-      const data = this.noise.getChannelData(0);
-      for (let i = 0; i < length; i += 1) data[i] = Math.random() * 2 - 1;
-    }
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    if (!this.ctx) this.build(new AudioCtx());
+    if (this.ctx && this.ctx.state === 'suspended') void this.ctx.resume();
     const first = !this.unlocked;
     this.unlocked = true;
     this.applyGain();
-    if (first) this.rebuildBed();
+    if (first) this.applyBed();
   }
 
   toggleMuted() {
@@ -78,19 +113,229 @@ class MissionAudio {
   setBed(bed: AudioBed) {
     if (this.bed === bed) return;
     this.bed = bed;
-    if (this.unlocked) this.rebuildBed();
+    if (this.unlocked) this.applyBed();
   }
 
   cue(name: AudioCue) {
-    if (!this.unlocked || this.muted || this.reduced || !this.ctx || !this.master) return;
+    if (!this.unlocked || this.muted || this.reduced || !this.ctx) return;
     const now = performance.now();
     if (this.lastCue === name && now - this.lastCueAt < 500) return;
     this.lastCue = name;
     this.lastCueAt = now;
-    if (name === 'plasma') this.noiseBurst(0.9, 900, 0.12);
-    else if (name === 'chute') this.noiseBurst(0.28, 420, 0.16);
-    else if (name === 'engine') this.tone(92, 0.7, 'sawtooth', 0.05);
-    else this.tone(70, 0.45, 'sine', 0.2);
+    if (name === 'plasma') this.burst(0.9, 300, 2400, 0.1, 1.4);
+    else if (name === 'chute') { this.thump(66, 0.5, 0.45, 0.35); this.burst(0.05, 300, 1800, 0.1, 1.2, 0.3); }
+    else if (name === 'engine') this.burst(0.3, 120, 1400, 0.12, 1.6);
+    else this.thump(46, 0.9, 0.5);
+  }
+
+  // ---------- graph ----------
+
+  private build(ctx: AudioContext) {
+    this.ctx = ctx;
+    this.master = ctx.createGain();
+    this.master.gain.value = 0;
+    // A gentle compressor, then a limiter, so liftoff can be loud without clipping on any speaker.
+    const glue = ctx.createDynamicsCompressor();
+    glue.threshold.value = -12; glue.knee.value = 10; glue.ratio.value = 2.5; glue.attack.value = 0.02; glue.release.value = 0.3;
+    const limit = ctx.createDynamicsCompressor();
+    limit.threshold.value = -4; limit.knee.value = 2; limit.ratio.value = 20; limit.attack.value = 0.003; limit.release.value = 0.15;
+    this.mix = ctx.createGain();
+    this.mix.gain.value = 1;
+    this.mix.connect(glue);
+    glue.connect(limit);
+    limit.connect(this.master);
+    this.master.connect(ctx.destination);
+
+    const rate = ctx.sampleRate;
+    this.noise = ctx.createBuffer(1, rate * 2, rate);
+    const white = this.noise.getChannelData(0);
+    for (let i = 0; i < white.length; i += 1) white[i] = Math.random() * 2 - 1;
+    // Brown noise for the rumble: leaky-integrated white noise, normalised.
+    this.brown = ctx.createBuffer(1, rate * 4, rate);
+    const brown = this.brown.getChannelData(0);
+    let acc = 0;
+    let peak = 0;
+    for (let i = 0; i < brown.length; i += 1) { acc = acc * 0.985 + (Math.random() * 2 - 1) * 0.15; brown[i] = acc; peak = Math.max(peak, Math.abs(acc)); }
+    for (let i = 0; i < brown.length; i += 1) brown[i] /= peak;
+    // Organ-like tone of the pad: the fundamental, a soft octave and a faint fifth above it.
+    this.wave = ctx.createPeriodicWave(new Float32Array([0, 0, 0, 0]), new Float32Array([0, 1, 0.32, 0.12]));
+
+    this.layers.wind = this.layer(this.filtered(this.noise, [['lowpass', 700]]));
+    this.layers.rumble = this.layer(this.filtered(this.brown, [['lowpass', 160], ['highpass', 18]]), 1.3);
+    // The roar crackles: its loudness is shaken by very slow noise, clipped.
+    const crackle = ctx.createGain();
+    crackle.gain.value = 0.55;
+    const shake = ctx.createGain();
+    shake.gain.value = 9;
+    const clip = ctx.createWaveShaper();
+    clip.curve = new Float32Array([-1, -1, 0, 1, 1]);
+    const shakeLevel = ctx.createGain();
+    shakeLevel.gain.value = 0.45;
+    this.filtered(this.noise, [['lowpass', 38]]).connect(shake);
+    shake.connect(clip);
+    clip.connect(shakeLevel);
+    shakeLevel.connect(crackle.gain);
+    this.filtered(this.noise, [['highpass', 60], ['lowpass', 900]]).connect(crackle);
+    this.layers.roar = this.layer(crackle, 0.56);
+    // Entry: a rushing band of noise with a fast flutter.
+    const flutter = ctx.createGain();
+    flutter.gain.value = 0.75;
+    const lfo = ctx.createOscillator();
+    lfo.frequency.value = 7;
+    const lfoDepth = ctx.createGain();
+    lfoDepth.gain.value = 0.25;
+    lfo.connect(lfoDepth);
+    lfoDepth.connect(flutter.gain);
+    lfo.start();
+    this.filtered(this.noise, [['highpass', 180], ['lowpass', 2400]]).connect(flutter);
+    this.layers.rush = this.layer(flutter);
+    this.layers.hiss = this.layer(this.filtered(this.noise, [['highpass', 120], ['lowpass', 1400]]));
+    // Dust storm: a deep tone under low, rolling wind.
+    const storm = ctx.createGain();
+    storm.gain.value = 1;
+    this.filtered(this.noise, [['lowpass', 380]]).connect(storm);
+    const stormTone = ctx.createOscillator();
+    stormTone.frequency.value = 49;
+    const stormToneLevel = ctx.createGain();
+    stormToneLevel.gain.value = 0.35;
+    stormTone.connect(stormToneLevel);
+    stormToneLevel.connect(storm);
+    stormTone.start();
+    this.layers.storm = this.layer(storm, 0.2);
+  }
+
+  // A looping noise source through a chain of filters.
+  private filtered(buffer: AudioBuffer, chain: [BiquadFilterType, number][]) {
+    const ctx = this.ctx!;
+    const source = ctx.createBufferSource();
+    source.buffer = buffer;
+    source.loop = true;
+    // Start each source at a different point so the layers do not share one noise pattern.
+    source.start(0, Math.random() * buffer.duration);
+    let node: AudioNode = source;
+    for (const [type, frequency] of chain) {
+      const filter = ctx.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = frequency;
+      filter.Q.value = 0.6;
+      node.connect(filter);
+      node = filter;
+    }
+    return node;
+  }
+
+  // A layer is silent until its level is raised; `scale` is its full loudness.
+  private layer(input: AudioNode, scale = 1) {
+    const ctx = this.ctx!;
+    const trim = ctx.createGain();
+    trim.gain.value = scale;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    input.connect(trim);
+    trim.connect(gain);
+    gain.connect(this.mix!);
+    return gain;
+  }
+
+  private level(id: LayerId, value: number, timeConstant = 0.6) {
+    const gain = this.layers[id];
+    if (gain && this.ctx) gain.gain.setTargetAtTime(value, this.ctx.currentTime, timeConstant);
+  }
+
+  // Cross-fades to another chord. Each note is two slightly detuned voices, left and right,
+  // with a slow swell of its own.
+  private setChord(id: ChordId | null, level = 1) {
+    const ctx = this.ctx;
+    if (!ctx || !this.mix || !this.wave) return;
+    const now = ctx.currentTime;
+    if (this.chord && this.chord.id === id) {
+      this.chord.gain.gain.setTargetAtTime(level * CHORDS[id].level, now, CHORD_FADE);
+      return;
+    }
+    if (this.chord) {
+      const old = this.chord;
+      old.gain.gain.setTargetAtTime(0, now, CHORD_FADE);
+      for (const source of old.sources) source.stop(now + CHORD_FADE * 6);
+      window.setTimeout(() => old.gain.disconnect(), CHORD_FADE * 6000 + 200);
+      this.chord = null;
+    }
+    if (!id) return;
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    gain.gain.setTargetAtTime(level * CHORDS[id].level, now, CHORD_FADE);
+    gain.connect(this.mix);
+    const sources: OscillatorNode[] = [];
+    const notes = CHORDS[id].notes;
+    notes.forEach((frequency, index) => {
+      const note = ctx.createGain();
+      note.gain.value = VOICE * (4 / notes.length);
+      const swell = ctx.createOscillator();
+      swell.frequency.value = 0.11 + 0.03 * index;
+      const depth = ctx.createGain();
+      depth.gain.value = VOICE * (4 / notes.length) * 0.18;
+      swell.connect(depth);
+      depth.connect(note.gain);
+      swell.start(now + index * 0.7);
+      sources.push(swell);
+      for (const [detune, pan] of [[-5.2, -0.5], [5.2, 0.5]] as const) {
+        const voice = ctx.createOscillator();
+        voice.setPeriodicWave(this.wave!);
+        voice.frequency.value = frequency;
+        voice.detune.value = detune;
+        const panner = ctx.createStereoPanner();
+        panner.pan.value = pan;
+        voice.connect(panner);
+        panner.connect(note);
+        voice.start(now);
+        sources.push(voice);
+      }
+      note.connect(gain);
+    });
+    this.chord = { id, gain, sources };
+  }
+
+  // A low hit whose pitch falls, like a distant boom.
+  private thump(frequency: number, seconds: number, peak: number, delay = 0) {
+    const ctx = this.ctx;
+    if (!ctx || !this.mix) return;
+    const time = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    osc.frequency.setValueAtTime(frequency, time);
+    osc.frequency.exponentialRampToValueAtTime(frequency * 0.4, time + seconds);
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0, time);
+    amp.gain.linearRampToValueAtTime(peak, time + 0.008);
+    amp.gain.setTargetAtTime(0, time + 0.01, seconds / 4);
+    osc.connect(amp);
+    amp.connect(this.mix);
+    osc.start(time);
+    osc.stop(time + seconds * 1.6);
+  }
+
+  // A swell of filtered noise.
+  private burst(attack: number, low: number, high: number, peak: number, seconds: number, delay = 0) {
+    const ctx = this.ctx;
+    if (!ctx || !this.mix || !this.noise) return;
+    const time = ctx.currentTime + delay;
+    const source = ctx.createBufferSource();
+    source.buffer = this.noise;
+    source.loop = true;
+    const highpass = ctx.createBiquadFilter();
+    highpass.type = 'highpass';
+    highpass.frequency.value = low;
+    const lowpass = ctx.createBiquadFilter();
+    lowpass.type = 'lowpass';
+    lowpass.frequency.value = high;
+    const amp = ctx.createGain();
+    amp.gain.setValueAtTime(0, time);
+    amp.gain.linearRampToValueAtTime(peak, time + attack);
+    amp.gain.setTargetAtTime(0, time + attack, seconds / 3);
+    source.connect(highpass);
+    highpass.connect(lowpass);
+    lowpass.connect(amp);
+    amp.connect(this.mix);
+    source.start(time, Math.random() * this.noise.duration);
+    source.stop(time + attack + seconds * 2);
   }
 
   private applyGain() {
@@ -98,121 +343,69 @@ class MissionAudio {
     const target = !this.unlocked || this.muted ? 0 : this.reduced ? 0.22 : 1;
     const gain = this.master.gain;
     gain.cancelScheduledValues(this.ctx.currentTime);
+    gain.setValueAtTime(gain.value, this.ctx.currentTime);
     gain.linearRampToValueAtTime(target, this.ctx.currentTime + 0.08);
   }
 
-  private stopBed() {
-    for (const node of this.nodes) {
-      const stoppable = node as OscillatorNode;
-      if (typeof stoppable.stop === 'function') {
-        try { stoppable.stop(); } catch { /* already stopped */ }
-      }
-      node.disconnect();
+  private applyBed() {
+    if (!this.ctx) return;
+    if (this.bed === 'pad' || this.bed === 'launch') {
+      // Boarding and the climb are one piece of music: switching between them keeps following.
+      if (this.follow) return;
+      this.launchState = { clock: Number.NEGATIVE_INFINITY, met: -1, beat: '' };
+      this.followLaunch();
+      this.follow = window.setInterval(() => this.followLaunch(), 50);
+      return;
     }
-    this.nodes = [];
+    window.clearInterval(this.follow);
+    this.follow = 0;
+    const bed = BEDS[this.bed];
+    this.setChord(bed.chord, bed.chordLevel);
+    for (const id of Object.keys(this.layers) as LayerId[]) this.level(id, bed.layers[id] ?? 0, 0.5);
   }
 
-  private rebuildBed() {
-    if (!this.ctx || !this.bedGain) return;
-    this.stopBed();
-    const time = this.ctx.currentTime;
-    this.bedGain.gain.cancelScheduledValues(time);
-    this.bedGain.gain.setValueAtTime(0, time);
-    if (this.bed === 'silent') return;
-    const level = this.bed === 'storm' ? 0.22 : this.bed === 'launch' ? 0.16 : this.bed === 'entry' ? 0.16 : this.bed === 'pad' ? 0.07 : 0.11;
-    this.bedGain.gain.linearRampToValueAtTime(level, time + (this.reduced ? 0.2 : 1.1));
-    if (this.bed === 'pad') {
-      // Before the engines start: only the sea wind across the tower.
-      this.bedNoise(520, 0.5);
-      this.osc(196, 'sine', 0.05);
-    } else if (this.bed === 'launch') {
-      this.osc(46, 'sawtooth', 0.4);
-      this.osc(58, 'sine', 0.28);
-      this.bedNoise(220, this.reduced ? 0.25 : 0.65);
-    } else if (this.bed === 'transit') {
-      this.osc(92, 'sine', 0.45);
-      this.osc(138, 'sine', 0.22);
-    } else if (this.bed === 'approach') {
-      this.osc(110, 'sine');
-      this.osc(164.8, 'sine', 0.4);
-    } else if (this.bed === 'entry') {
-      this.osc(55, 'sawtooth', 0.35);
-      this.bedNoise(1400, 0.5);
-    } else if (this.bed === 'descent') {
-      this.osc(82, 'triangle');
-      this.bedNoise(700, 0.25);
-    } else if (this.bed === 'storm') {
-      this.osc(49, 'sine');
-      this.bedNoise(380, 0.85);
-    } else {
-      this.osc(98, 'sine');
-      this.osc(146.8, 'sine', 0.35);
+  // During the launch film the music follows the rocket itself: the chord moves on at liftoff,
+  // booster separation and engine cutoff, and the rumble follows the thrust.
+  private followLaunch() {
+    if (!this.ctx) return;
+    const { beat, clock, met } = launchLive;
+    const last = this.launchState;
+    // The film restarted, or jumped backwards (a skipped or reduced-motion film): start over.
+    if (clock < last.clock - 2) { last.clock = Number.NEGATIVE_INFINITY; last.met = -1; }
+    const ascent = beat === 'ascent';
+    this.setChord(!ascent || met < MET.towerClear ? 'dmin' : met < MET.boosterSep ? 'bb' : met < MET.meco ? 'f' : 'c');
+    this.level('wind', 0.05 * (ascent ? 0 : 1 - smooth(clock, -6.5, -4)), 0.25);
+    // Thrust: engines idle up from T−6.36 s, full power at liftoff, easing off as the boosters
+    // burn down, much quieter after they separate, and silent at main engine cutoff.
+    let power = 0;
+    if (beat === 'countdown') power = 0.35 * smooth(clock, -6.36, -5.5);
+    if (ascent) {
+      power = 0.35 + 0.65 * smooth(met, 0, 1.5);
+      power *= 1 - 0.72 * smooth(met, 3, MET.boosterSep);
+      power *= 1 - 0.8 * smooth(met, MET.boosterSep, MET.boosterSep + 6);
+      power *= 1 - smooth(met, MET.meco - 2, MET.meco + 2);
     }
-  }
+    this.level('rumble', power, 0.08);
+    this.level('roar', power, 0.08);
+    for (const id of ['rush', 'hiss', 'storm'] as const) this.level(id, 0, 0.5);
 
-  private osc(freq: number, type: OscillatorType, gain = 0.6) {
-    if (!this.ctx || !this.bedGain) return;
-    const osc = this.ctx.createOscillator();
-    const amp = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    amp.gain.value = gain;
-    osc.connect(amp);
-    amp.connect(this.bedGain);
-    osc.start();
-    this.nodes.push(osc, amp);
-  }
-
-  private bedNoise(freq: number, amount: number) {
-    if (!this.ctx || !this.bedGain || !this.noise) return;
-    const source = this.ctx.createBufferSource();
-    source.buffer = this.noise;
-    source.loop = true;
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = freq;
-    const amp = this.ctx.createGain();
-    amp.gain.value = amount;
-    source.connect(filter);
-    filter.connect(amp);
-    amp.connect(this.bedGain);
-    source.start();
-    this.nodes.push(source, filter, amp);
-  }
-
-  private noiseBurst(seconds: number, freq: number, peak: number) {
-    if (!this.ctx || !this.master || !this.noise) return;
-    const source = this.ctx.createBufferSource();
-    source.buffer = this.noise;
-    const filter = this.ctx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = freq;
-    const amp = this.ctx.createGain();
-    const time = this.ctx.currentTime;
-    amp.gain.setValueAtTime(0, time);
-    amp.gain.linearRampToValueAtTime(peak, time + 0.03);
-    amp.gain.exponentialRampToValueAtTime(0.001, time + seconds);
-    source.connect(filter);
-    filter.connect(amp);
-    amp.connect(this.master);
-    source.start(time);
-    source.stop(time + seconds + 0.05);
-  }
-
-  private tone(freq: number, seconds: number, type: OscillatorType, peak: number) {
-    if (!this.ctx || !this.master) return;
-    const osc = this.ctx.createOscillator();
-    const amp = this.ctx.createGain();
-    osc.type = type;
-    osc.frequency.value = freq;
-    const time = this.ctx.currentTime;
-    amp.gain.setValueAtTime(0, time);
-    amp.gain.linearRampToValueAtTime(peak, time + 0.02);
-    amp.gain.exponentialRampToValueAtTime(0.001, time + seconds);
-    osc.connect(amp);
-    amp.connect(this.master);
-    osc.start(time);
-    osc.stop(time + seconds + 0.05);
+    // One-off sounds when the story crosses a moment. The first sample after a start or a jump
+    // only records where the film is, so nothing already past is played all at once.
+    const fresh = last.clock === Number.NEGATIVE_INFINITY;
+    if (fresh) { last.clock = clock; last.met = ascent ? met : -1; last.beat = beat; return; }
+    if (beat === 'countdown') {
+      for (const at of [-4, -3, -2, -1]) if (last.clock < at && clock >= at) this.thump(78, 0.35, 0.16);
+    }
+    if (ascent) {
+      const crossed = (at: number) => last.met < at && met >= at;
+      if (crossed(0)) this.thump(40, 1.4, 0.55);
+      if (crossed(MET.boosterSep)) { this.thump(62, 0.5, 0.5); this.thump(70, 0.5, 0.4, 0.12); }
+      if (crossed(MET.abortJettison)) { this.thump(90, 0.4, 0.4); this.burst(0.03, 500, 3000, 0.16, 0.5); }
+      if (crossed(MET.stageSep)) { this.thump(55, 0.6, 0.5); this.burst(0.25, 20, 240, 0.09, 1.2, 0.5); }
+    }
+    last.clock = clock;
+    last.met = ascent ? met : -1;
+    last.beat = beat;
   }
 }
 
