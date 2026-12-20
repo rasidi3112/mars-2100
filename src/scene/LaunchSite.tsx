@@ -722,7 +722,7 @@ export function LaunchSite({ active, reducedMotion }: { active: boolean; reduced
         <LaunchSmoke nozzle={nozzle} down={down} flight={flight} altitude={altitude} story={story} small={small} />
       </group>
       <group ref={rocket}>
-        <LaunchVehicle flight={flight} env={environment.texture} hot={!small} />
+        <LaunchVehicle flight={flight} hot={!small} />
       </group>
     </group>
   );
