@@ -8,7 +8,7 @@ import { useT } from '../i18n';
 // The line follows the picture: boarding, countdown and climb on Earth, then the cruise, then Mars.
 export function ColdOpen({ segment, beat }: { segment: ApproachSegment; beat: LaunchBeat }) {
   const tr = useT();
-  const copy = segment === 'transit' ? COPY.transit : segment === 'mars' ? COPY.mars : COPY[beat];
+  const copy = segment === 'transit' ? COPY.transit : segment === 'mars' ? COPY.mars : COPY[beat === 'arrival' ? 'boarding' : beat];
   return (
     <div className={'cold-open' + (segment === 'earth' ? ' is-launch' : '')}>
       <p className="u">{tr.t(copy.kicker)}</p>

@@ -12,13 +12,14 @@
 // MODELLED: every value between those points is interpolated, and so are the downrange distance
 // and the pitch angle. The vehicle is conceptual; this is not a flight trajectory.
 
-export type LaunchBeat = 'boarding' | 'armRetract' | 'countdown' | 'ascent';
+export type LaunchBeat = 'arrival' | 'boarding' | 'armRetract' | 'countdown' | 'ascent';
 export type LaunchEventId =
   | 'boarding' | 'armRetract' | 'holding' | 'engineStart' | 'liftoff' | 'towerClear' | 'supersonic' | 'maxQ'
   | 'boosterSep' | 'abortJettison' | 'meco' | 'stageSep';
 
-// Story seconds: the screen time of each beat at normal speed.
-export const LAUNCH_STORY = { boarding: 0, armRetract: 6.5, countdown: 9.5, liftoff: 14.5, end: 45.5 } as const;
+// Story seconds: the screen time of each beat at normal speed. The film opens from the air, so
+// the place is seen before the rocket is.
+export const LAUNCH_STORY = { arrival: 0, boarding: 5, armRetract: 11.5, countdown: 14.5, liftoff: 19.5, end: 50.5 } as const;
 
 // Mission elapsed time (seconds) of the ascent events.
 export const MET = { towerClear: 9, supersonic: 56, maxQ: 70, boosterSep: 128, abortJettison: 198, meco: 486, stageSep: 498 } as const;
@@ -60,7 +61,7 @@ function curve(points: readonly (readonly [number, number])[]) {
 // Story seconds → mission elapsed time. The first seconds run close to real time; the rest of
 // the eight-minute climb is compressed, slowing down again around each staging event.
 const STORY_TO_MET: readonly (readonly [number, number])[] = [
-  [LAUNCH_STORY.liftoff, 0], [19.5, 9], [24.5, 58], [27, 76], [30.6, 124], [33.6, 136], [36.4, 192], [38.8, 204], [42, 480], [45.5, 504],
+  [LAUNCH_STORY.liftoff, 0], [24.5, 9], [29.5, 58], [32, 76], [35.6, 124], [38.6, 136], [41.4, 192], [43.8, 204], [47, 480], [LAUNCH_STORY.end, 504],
 ];
 const metCurve = curve(STORY_TO_MET);
 
@@ -127,7 +128,7 @@ export const STORY_AT = {
 export function launchSample(story: number): LaunchSample {
   const s = Math.max(0, Math.min(LAUNCH_STORY.end, story));
   if (s < LAUNCH_STORY.armRetract) {
-    return { story: s, beat: 'boarding', clock: BOARDING_CLOCK, met: 0, altitudeKm: 0, speedKmh: 0, downrangeKm: 0, pitch: 0, event: 'boarding' };
+    return { story: s, beat: s < LAUNCH_STORY.boarding ? 'arrival' : 'boarding', clock: BOARDING_CLOCK, met: 0, altitudeKm: 0, speedKmh: 0, downrangeKm: 0, pitch: 0, event: 'boarding' };
   }
   if (s < LAUNCH_STORY.countdown) {
     const clock = ARM_RETRACT_CLOCK + (s - LAUNCH_STORY.armRetract);
@@ -147,11 +148,12 @@ export function launchSample(story: number): LaunchSample {
   };
 }
 
-// Reduced motion shows three still pictures instead of the full film: boarding, the pad, the climb.
+// Reduced motion shows four still pictures instead of the full film: the site from the air,
+// boarding, the pad, the climb.
 export function storyFromProgress(progress: number, reduced: boolean) {
   const p = Math.max(0, Math.min(1, progress));
   if (!reduced) return p * LAUNCH_STORY.end;
-  return p < 0.34 ? 3.2 : p < 0.67 ? 12.4 : 35.4;
+  return p < 0.28 ? 3 : p < 0.52 ? 8.2 : p < 0.76 ? 17.4 : 40.4;
 }
 
 // Live values for the HUD, written by the scene every frame.
