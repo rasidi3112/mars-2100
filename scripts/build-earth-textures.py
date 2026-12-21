@@ -11,21 +11,16 @@ Everything comes from NASA's Global Imagery Browse Services (GIBS), the public W
 https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi (no key needed):
 
 - BlueMarble_ShadedRelief_Bathymetry: Blue Marble: Next Generation with shaded relief and ocean
-  depth (NASA Earth Observatory, MODIS, 500 m). Day side of the globe and the wide launch maps.
+  depth (NASA Earth Observatory, MODIS, 500 m). Day side of the globe.
 - VIIRS_Black_Marble (2016): Suomi NPP night lights composite. Night side of the globe.
 - VIIRS_SNPP_CorrectedReflectance_TrueColor (one day, CLOUD_DATE): a real day of weather seen by
   Suomi NPP. Only its bright, colourless pixels are kept, as a cloud cover map.
-- Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual (2000): Landsat 7 annual composite
-  (NASA/USGS WELD, 30 m). The ground around NASA Kennedy Space Center's Launch Complex 39B.
 
 Output (all equirectangular, north up; the globe maps start at 180°W like the Mars maps):
 - earth-color-<4k|2k>.jpg        day colour
 - earth-night-<2k|1k>.jpg        night lights
 - earth-clouds-<4k|2k>.jpg       cloud cover, white = cloud (MODELLED from one observed day)
-- launch-near-<2k|1k>.jpg        Landsat, NEAR box around the pad
-- launch-mid-<2k|1k>.jpg         Blue Marble, MID box (Florida)
-- launch-far-<2k|1k>.jpg         Blue Marble, FAR box (western Atlantic)
-The boxes are repeated in src/scene/earthData.ts; change both together.
+The launch sites have their own script: build-launch-sites.py.
 """
 
 import io
@@ -45,14 +40,7 @@ OUT = ROOT / 'public' / 'textures' / 'earth'
 WORK = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / '.earth-cache'
 WMS = 'https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi'
 
-# NASA Kennedy Space Center, Launch Complex 39B (pad centre).
-PAD_LAT, PAD_LON = 28.6272, -80.6208
 CLOUD_DATE = '2021-03-20'  # equinox: both poles are lit
-
-# (south, west, north, east) in degrees. Keep in sync with src/scene/earthData.ts.
-NEAR = (PAD_LAT - 0.2, PAD_LON - 0.2278, PAD_LAT + 0.2, PAD_LON + 0.2278)
-MID = (PAD_LAT - 3.0, PAD_LON - 3.4, PAD_LAT + 3.0, PAD_LON + 3.4)
-FAR = (8.0, -100.0, 48.0, -52.0)
 
 
 def fetch(name, layer, box, width, height, time_value=None, fmt='image/jpeg'):
@@ -141,17 +129,6 @@ def build_globe():
     sizes(clouds, 'earth-clouds', [('4k', 4096), ('2k', 2048)], 78)
 
 
-def build_launch_maps():
-    print('Launch coast (Landsat WELD 2000, Blue Marble)')
-    near = fetch_tiled('near', 'Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual', NEAR, 2048, 2048, '2000-12-01', tile=1024)
-    sizes(near, 'launch-near', [('2k', 2048), ('1k', 1024)], 88)
-    mid = fetch_tiled('mid', 'BlueMarble_ShadedRelief_Bathymetry', MID, 2048, 2048, tile=1024)
-    sizes(mid, 'launch-mid', [('2k', 2048), ('1k', 1024)], 86)
-    far = fetch_tiled('far', 'BlueMarble_ShadedRelief_Bathymetry', FAR, 2048, 2048, tile=1024)
-    sizes(far, 'launch-far', [('2k', 2048), ('1k', 1024)], 86)
-
-
 if __name__ == '__main__':
     build_globe()
-    build_launch_maps()
     print('Done. Textures are in', OUT)
