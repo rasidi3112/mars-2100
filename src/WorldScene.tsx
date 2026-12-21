@@ -16,11 +16,15 @@ import { Astronauts, Building, PowerCables } from './scene/Outpost';
 import type { Translator } from './i18n';
 import { uiScaleFor } from './hud/uiScale';
 import { captureMode } from './scene/approachLive';
+import type { LaunchSiteId } from './mission/launchSites';
 
 export type { ModuleKind, OutpostModule } from './mission/settlement';
 
 export interface WorldSceneProps {
   landing: LandingState;
+  // The launch site in focus while the player chooses one.
+  focusLaunch: LaunchSiteId;
+  onFocusLaunch?: (id: LaunchSiteId) => void;
   focusSite: SiteId | null;
   onFocusSite?: (id: SiteId) => void;
   // Translator from the app; 3D labels render in their own React roots, so text is passed in.
@@ -445,7 +449,7 @@ function SceneContents(props: WorldSceneProps) {
   return (
     <>
       {space && (
-        <SpaceScene stage={landing.stage} focusSite={landing.siteId ?? focusSite ?? site.id} onFocusSite={props.onFocusSite} run={landing.run} reducedMotion={props.reducedMotion} onComplete={props.onStageComplete} />
+        <SpaceScene stage={landing.stage} launchSite={landing.stage === 'LAUNCH_SELECT' && !landing.leaving ? props.focusLaunch : landing.launchSiteId} onFocusLaunch={props.onFocusLaunch} leaving={landing.leaving} focusSite={landing.siteId ?? focusSite ?? site.id} onFocusSite={props.onFocusSite} run={landing.run} reducedMotion={props.reducedMotion} onComplete={props.onStageComplete} />
       )}
       {terrain && (landing.stage === 'ENTRY' || !space) && <SurfaceStage props={props} terrain={terrain} active={!space} />}
       <PanelViewOffset active={landing.stage === 'POST_LANDING' || landing.stage === 'SETTLEMENT'} />

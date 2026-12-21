@@ -418,6 +418,7 @@ export function missionAudio() {
 
 export function bedFor(stage: string, storm: boolean, segment: 'earth' | 'transit' | 'mars' = 'mars', quietPad = false): AudioBed {
   if (storm && stage === 'SETTLEMENT') return 'storm';
+  if (stage === 'LAUNCH_SELECT') return 'transit';
   if (stage === 'APPROACH') return segment === 'earth' ? (quietPad ? 'pad' : 'launch') : segment === 'transit' ? 'transit' : 'approach';
   if (stage === 'SITE_SELECT') return 'approach';
   if (stage === 'ENTRY') return 'entry';

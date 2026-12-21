@@ -1,9 +1,10 @@
 import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useReducer, useState, type CSSProperties } from 'react';
 import type { CameraFocus } from './WorldScene';
 import { bedFor, missionAudio } from './audio/missionAudio';
-import { approachLive, captureMode, type ApproachSegment } from './scene/approachLive';
+import { approachLive, captureMode, devSite, skipLaunchSelect, type ApproachSegment } from './scene/approachLive';
 import { CONTRACTS, type ContractId } from './mission/contracts';
-import { INITIAL_LANDING, isCinematic, landingReducer, type LandingStage, type Trajectory } from './mission/landingMachine';
+import { INITIAL_LANDING, isCinematic, isSpaceStage, landingReducer, type LandingStage, type LandingState, type Trajectory } from './mission/landingMachine';
+import { DEFAULT_LAUNCH_SITE, launchSiteById, rememberLaunchSite, storedLaunchSite, type LaunchSiteId } from './mission/launchSites';
 import { clearShareHash, readShareFromLocation, type ShareCard } from './mission/share';
 import { siteById, type SiteId } from './mission/sites';
 import {
@@ -15,6 +16,7 @@ import { LanguagePicker } from './hud/LanguagePicker';
 import { MissionTimeline } from './hud/MissionTimeline';
 import { ApproachCard, CinematicHUD, EvidenceTag, LandingConfirmed, PostLandingCard, SiteSelectPanel } from './hud/LandingHUD';
 import { ColdOpen, LaunchTelemetry } from './hud/ColdOpen';
+import { LaunchSitePanel } from './hud/LaunchSitePanel';
 import { launchLive, type LaunchBeat } from './mission/launch';
 import { ShareView } from './hud/ShareView';
 import { SoundToggle } from './hud/SoundToggle';
@@ -95,10 +97,15 @@ function ResourceReadout({ id, value, suffix, trend }: { id: ResourceId; value: 
 // Optional starting state. Only used by automated text/regression checks; the app itself
 // always starts with <App /> and these defaults.
 export interface AppTestSeed {
-  landing?: typeof INITIAL_LANDING;
+  landing?: LandingState;
   settlement?: SettlementState | null;
   ui?: Partial<{ help: boolean; sources: boolean; build: boolean; report: boolean; selectedId: string | null; focusSite: SiteId }>;
 }
+
+// A new mission starts at the choice of launch site, with the last one chosen in focus.
+const firstLanding = (): LandingState => (skipLaunchSelect
+  ? { ...INITIAL_LANDING, stage: 'APPROACH', launchSiteId: devSite ?? DEFAULT_LAUNCH_SITE }
+  : { ...INITIAL_LANDING, launchSiteId: storedLaunchSite() ?? DEFAULT_LAUNCH_SITE });
 
 function App({ seed }: { seed?: AppTestSeed } = {}) {
   const reducedMotion = usePrefersReducedMotion();
@@ -107,7 +114,8 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
   const i18n = useContext(I18nContext);
   // App provides the reading level below, so it builds its own translator from state.
   const tr = useMemo(() => createTranslator(i18n.locale, i18n.messages, reading), [i18n, reading]);
-  const [landing, dispatchLanding] = useReducer(landingReducer, seed?.landing ?? INITIAL_LANDING);
+  const [landing, dispatchLanding] = useReducer(landingReducer, seed?.landing, (given) => given ?? firstLanding());
+  const [focusLaunch, setFocusLaunch] = useState<LaunchSiteId>(landing.launchSiteId);
   const [settlement, dispatch] = useReducer(rootReducer, seed?.settlement ?? null);
   const [focusSite, setFocusSite] = useState<SiteId>(seed?.ui?.focusSite ?? 'jezero');
   const [selectedId, setSelectedId] = useState<string | null>(seed?.ui?.selectedId ?? null);
@@ -119,9 +127,10 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
   const [steer, setSteer] = useState(0);
   const [shared, setShared] = useState<ShareCard | null>(() => readShareFromLocation());
   const [readyKey, setReadyKey] = useState<string | null>(null);
-  const [approachWatch, setApproachWatch] = useState<{ run: number; segment: ApproachSegment; beat: LaunchBeat }>({ run: -1, segment: 'earth', beat: 'boarding' });
+  const [approachWatch, setApproachWatch] = useState<{ run: number; segment: ApproachSegment; beat: LaunchBeat; rolling: boolean }>({ run: -1, segment: 'earth', beat: 'arrival', rolling: false });
   const approachSegment: ApproachSegment = approachWatch.run === landing.run ? approachWatch.segment : 'earth';
-  const launchBeat: LaunchBeat = approachWatch.run === landing.run ? approachWatch.beat : 'boarding';
+  const launchBeat: LaunchBeat = approachWatch.run === landing.run ? approachWatch.beat : 'arrival';
+  const filmRolling = approachWatch.run === landing.run && approachWatch.rolling;
   const briefingKey = `${landing.run}:${reducedMotion ? 1 : 0}`;
   const briefingReady = Boolean(seed) || landing.stage !== 'APPROACH' || readyKey === briefingKey;
 
@@ -142,7 +151,8 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
     const timer = window.setInterval(() => {
       const next = approachLive.segment;
       const beat = launchLive.beat;
-      setApproachWatch((current) => (current.run === landing.run && current.segment === next && current.beat === beat ? current : { run: landing.run, segment: next, beat }));
+      const rolling = approachLive.rolling;
+      setApproachWatch((current) => (current.run === landing.run && current.segment === next && current.beat === beat && current.rolling === rolling ? current : { run: landing.run, segment: next, beat, rolling }));
     }, 80);
     return () => window.clearInterval(timer);
   }, [landing.stage, landing.run]);
@@ -154,6 +164,14 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
     const timer = window.setTimeout(() => setReadyKey(key), delay);
     return () => window.clearTimeout(timer);
   }, [landing.stage, landing.run, reducedMotion, seed, approachSegment]);
+
+  // The scene reports when the dive toward the launch site is over. If it cannot (no 3D), the
+  // mission goes on by itself.
+  useEffect(() => {
+    if (!landing.leaving) return;
+    const timer = window.setTimeout(() => dispatchLanding({ type: 'STAGE_COMPLETE', stage: 'LAUNCH_SELECT', run: landing.run }), 4000);
+    return () => window.clearTimeout(timer);
+  }, [landing.leaving, landing.run]);
 
   useEffect(() => {
     const audio = missionAudio();
@@ -196,6 +214,10 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
     dispatchLanding({ type: 'CHOOSE_CONTRACT', contractId });
     setFocusSite(CONTRACTS[contractId].suggestedSite);
   };
+  const confirmLaunch = (id: LaunchSiteId) => {
+    rememberLaunchSite(id);
+    dispatchLanding({ type: 'CONFIRM_LAUNCH_SITE', launchSiteId: id });
+  };
   const onSkill = useCallback((grade: 'clear' | 'rough' | 'hard') => dispatchLanding({ type: 'SKILL_RESULT', grade }), []);
   const replay = () => {
     setSteer(0);
@@ -213,7 +235,7 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
   useEffect(() => {
     const audio = missionAudio();
     audio.setReduced(reducedMotion);
-    audio.setBed(bedFor(stage, storm, approachSegment, launchBeat === 'boarding' || launchBeat === 'armRetract'));
+    audio.setBed(bedFor(stage, storm, approachSegment, launchBeat === 'arrival' || launchBeat === 'boarding' || launchBeat === 'armRetract'));
   }, [stage, storm, reducedMotion, approachSegment, launchBeat]);
   const selectedModule = settlement?.modules.find((module) => module.id === selectedId) ?? null;
 
@@ -286,6 +308,8 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
           <WorldScene
             tr={tr}
             landing={landing}
+            focusLaunch={focusLaunch}
+            onFocusLaunch={setFocusLaunch}
             focusSite={focusSite}
             onFocusSite={setFocusSite}
             settlement={settlement}
@@ -301,13 +325,15 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
           />
         </Suspense>
       </div>
-      <div className={'world-grain' + (storm ? ' storm-grain' : '')} />
+      {/* The dotted texture belongs to the surface of Mars; over a photographic sky it shows as a grid. */}
+      {!isSpaceStage(stage) && <div className={'world-grain' + (storm ? ' storm-grain' : '')} />}
+      {(landing.leaving || (stage === 'APPROACH' && approachSegment === 'earth')) && <div className={'launch-fade' + (landing.leaving ? ' is-closing' : filmRolling ? ' is-open' : '')} />}
       {storm && <div className="storm-wash" />}
       {flareIncoming && <div className="flare-wash" />}
       {(stage === 'ENTRY' || stage === 'DESCENT' || (stage === 'POST_LANDING' && landing.skipped)) && <div key={stage + landing.run} className={'stage-fade fade-' + stage.toLowerCase()} />}
 
       {/* ---------- Navigation ---------- */}
-      {cinematic || stage === 'APPROACH' || stage === 'SITE_SELECT' ? (
+      {cinematic || isSpaceStage(stage) ? (
         <header className="cinematic-brand"><div className="brand-lockup"><div className="brand-orbit"><span /></div><div><strong>MARS <em>2100</em></strong><small className="u">{tr.t('brand.tagline')}</small></div></div></header>
       ) : (
         <header className="topbar">
@@ -328,11 +354,14 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
 
       <MissionTimeline current={timeline} minimal={cinematic} />
 
+      {/* ---------- Launch site ---------- */}
+      {stage === 'LAUNCH_SELECT' && !landing.leaving && <LaunchSitePanel focus={focusLaunch} onFocus={setFocusLaunch} onConfirm={confirmLaunch} />}
+
       {/* ---------- Landing sequence ---------- */}
-      {stage === 'APPROACH' && !briefingReady && <ColdOpen segment={approachSegment} beat={launchBeat} />}
-      {stage === 'APPROACH' && !briefingReady && approachSegment === 'earth' && <LaunchTelemetry />}
+      {stage === 'APPROACH' && !briefingReady && (filmRolling || approachSegment !== 'earth') && <ColdOpen segment={approachSegment} beat={launchBeat} site={launchSiteById(landing.launchSiteId)} />}
+      {stage === 'APPROACH' && !briefingReady && filmRolling && approachSegment === 'earth' && <LaunchTelemetry />}
       {stage === 'APPROACH' && briefingReady && <ApproachCard contract={landing.contractId} onContract={chooseContract} onContinue={() => dispatchLanding({ type: 'CONTINUE' })} />}
-      {(stage === 'APPROACH' || stage === 'SITE_SELECT') && (
+      {(stage === 'LAUNCH_SELECT' || stage === 'APPROACH' || stage === 'SITE_SELECT') && (
         <div className="corner-controls">
           <SoundToggle />
           <FullscreenToggle />

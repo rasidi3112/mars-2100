@@ -358,7 +358,7 @@ button:disabled { cursor: not-allowed !important; }
 .timeline-step.is-current { color: #ffd3a0; background: rgba(240, 180, 110, .1); }
 .timeline-step.is-current .timeline-index { border-color: #f2b56f; color: #ffd3a0; box-shadow: 0 0 12px rgba(242, 181, 111, .35); }
 .mission-timeline.is-minimal { top: 22px; opacity: .85; }
-.stage-approach .mission-timeline, .stage-site_select .mission-timeline { top: 22px; }
+.stage-launch_select .mission-timeline, .stage-approach .mission-timeline, .stage-site_select .mission-timeline { top: 22px; }
 
 .cinematic-brand { position: absolute; z-index: 4; top: 22px; left: 28px; pointer-events: none; }
 .skip-button { position: absolute; z-index: 6; top: 24px; right: 28px; padding: 9px 12px; border: 1px solid rgba(242, 226, 207, .28); color: rgba(250, 242, 230, .85); background: rgba(20, 17, 15, .4); backdrop-filter: blur(8px); font: 500 max(.55rem, var(--min-text)) var(--mono); letter-spacing: .1em; cursor: pointer; }
@@ -562,7 +562,7 @@ button:disabled { cursor: not-allowed !important; }
   .timeline-step { padding: 3px; }
   .timeline-step .timeline-label { display: none; }
   .timeline-step.is-current .timeline-label { display: inline; font-size: max(.44rem, var(--min-text)); }
-  .mission-timeline.is-minimal, .stage-approach .mission-timeline, .stage-site_select .mission-timeline { top: 58px; }
+  .mission-timeline.is-minimal, .stage-launch_select .mission-timeline, .stage-approach .mission-timeline, .stage-site_select .mission-timeline { top: 58px; }
   .cinematic-brand { top: 14px; left: 14px; }
   .skip-button { top: 14px; right: 12px; }
   .resource-dock { top: 96px; left: 10px; right: 10px; width: auto; max-width: none; transform: none; grid-auto-columns: minmax(0, 1fr); padding: 7px 4px; }
@@ -596,6 +596,7 @@ button:disabled { cursor: not-allowed !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   .stage-fade { animation-duration: .4s !important; }
+  .launch-fade { transition-duration: .3s; } .launch-fade.is-closing { animation-duration: .3s; }
   .confirm-fade { animation: confirm-out 4.5s linear forwards !important; animation-duration: 4.5s !important; }
 }
 .report-stats span.report-warn { color: #f0c48e; }
@@ -681,6 +682,12 @@ button:disabled { cursor: not-allowed !important; }
 .launch-facts > div { grid-template-columns: 168px 1fr; }
 .launch-markers { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
 .launch-marker { display: inline-flex; gap: 6px; direction: ltr; position: absolute; transform: translate(-50%, -190%); transition: border-color .15s, color .15s; }
+/* A cloud passes the camera between the globe and the launch site. It also covers the moment in
+   which the site is being loaded, and lifts by itself if no picture ever arrives. */
+.launch-fade { position: absolute; z-index: 3; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, #f2f6fa, #c9d8e6 78%); animation: fade-out .8s ease 7s forwards; transition: opacity 1.2s ease; }
+.launch-fade.is-closing { opacity: 1; animation: cloud-in 1.45s ease-in both; }
+.launch-fade.is-open { opacity: 0; animation: none; }
+@keyframes cloud-in { 0%, 48% { opacity: 0; } 100% { opacity: 1; } }
 .globe-marker { cursor: pointer; pointer-events: auto; }
 .globe-marker i { margin-right: 6px; color: var(--amber); font-style: normal; }
 .launch-marker i { margin: 0; }

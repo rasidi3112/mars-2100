@@ -1,13 +1,25 @@
 import { useEffect, useRef } from 'react';
 import type { ApproachSegment } from '../scene/approachLive';
 import { formatLaunchClock, launchLive, type LaunchBeat } from '../mission/launch';
+import type { LaunchSite } from '../mission/launchSites';
 import { useT } from '../i18n';
+import { regionName } from '../i18n/format';
 
 // Shown over the approach flight until the briefing card is allowed in.
 // Pointer events stay off so Skip and the language control keep working.
-// The line follows the picture: boarding, countdown and climb on Earth, then the cruise, then Mars.
-export function ColdOpen({ segment, beat }: { segment: ApproachSegment; beat: LaunchBeat }) {
+// The line follows the picture: the place, boarding, countdown and climb on Earth, then the
+// cruise, then Mars.
+export function ColdOpen({ segment, beat, site }: { segment: ApproachSegment; beat: LaunchBeat; site: LaunchSite }) {
   const tr = useT();
+  if (segment === 'earth' && beat === 'arrival') {
+    return (
+      <div className="cold-open is-launch">
+        <p className="u">{tr.t('launch.kicker')}</p>
+        <h2 key={site.id}><bdi>{site.name}</bdi></h2>
+        <p key="place">{regionName(tr, site.region)} · <bdi dir="ltr">{site.coords}</bdi>{site.status !== 'operational' && <> · {tr.t(`launchSite.status.${site.status}`)}</>}</p>
+      </div>
+    );
+  }
   const copy = segment === 'transit' ? COPY.transit : segment === 'mars' ? COPY.mars : COPY[beat === 'arrival' ? 'boarding' : beat];
   return (
     <div className={'cold-open' + (segment === 'earth' ? ' is-launch' : '')}>

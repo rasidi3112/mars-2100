@@ -7,10 +7,11 @@ import { edlLive, entrySample } from '../mission/edl';
 import { STAGE_SECONDS, type LandingStage } from '../mission/landingMachine';
 import { Aeroshell } from './Vehicles';
 import { patchAround } from './sitePatches';
-import { SUN_DIRECTION, approachDurations, approachLive, devSite, filmStart, launchHold } from './approachLive';
-import { EarthLaunch, alignEarth } from './EarthLaunch';
+import { EARTH_RADIUS, SUN_DIRECTION, approachDurations, approachLive, filmStart, launchHold } from './approachLive';
+import { EarthLaunch, alignEarth, siteOnGlobe } from './EarthLaunch';
+import { LaunchGlobe } from './LaunchGlobe';
 import { useGlobeMaps } from './earthData';
-import { DEFAULT_LAUNCH_SITE } from '../mission/launchSites';
+import type { LaunchSiteId } from '../mission/launchSites';
 import { LaunchSite } from './LaunchSite';
 
 export const PLANET_RADIUS = 100;
@@ -313,8 +314,23 @@ const dampAngle = (current: number, target: number, lambda: number, delta: numbe
   return current + diff * (1 - Math.exp(-lambda * delta));
 };
 
+// Building a launch site takes a moment. While the player steps through the list, only the site
+// they stay on is prepared, so the globe keeps turning smoothly.
+function useSettled(id: LaunchSiteId, browsing: boolean) {
+  const [settled, setSettled] = useState(id);
+  useEffect(() => {
+    if (settled === id) return;
+    const timer = window.setTimeout(() => setSettled(id), browsing ? 1500 : 0);
+    return () => window.clearTimeout(timer);
+  }, [id, settled, browsing]);
+  return settled;
+}
+
 interface SpaceProps {
   stage: LandingStage;
+  launchSite: LaunchSiteId;
+  onFocusLaunch?: (id: LaunchSiteId) => void;
+  leaving: boolean;
   focusSite: SiteId | null;
   onFocusSite?: (id: SiteId) => void;
   run: number;
@@ -322,12 +338,16 @@ interface SpaceProps {
   onComplete: (stage: LandingStage, run: number) => void;
 }
 
+// LAUNCH_SELECT frames the Earth globe, then dives toward the chosen launch site.
 // APPROACH is three pictures in one stage: Earth departure, a compressed transit, then the cruise closing on Mars.
 // SITE_SELECT frames the Mars globe. ENTRY rides behind the capsule into the upper atmosphere.
-// ENTRY: the camera rides behind the capsule as it skims into the upper atmosphere.
-export function SpaceScene({ stage, focusSite, onFocusSite, run, reducedMotion, onComplete }: SpaceProps) {
+export function SpaceScene({ stage, launchSite, onFocusLaunch, leaving, focusSite, onFocusSite, run, reducedMotion, onComplete }: SpaceProps) {
   const { maps: globe } = useGlobeMaps();
-  const launchSite = devSite ?? DEFAULT_LAUNCH_SITE;
+  const padSite = useSettled(launchSite, stage === 'LAUNCH_SELECT' && !leaving);
+  // The globe comes first; the launch site is built a moment later, while the player reads.
+  const [calm, setCalm] = useState(false);
+  useEffect(() => { const timer = window.setTimeout(() => setCalm(true), 1200); return () => window.clearTimeout(timer); }, []);
+  const prepared = calm || leaving || stage !== 'LAUNCH_SELECT';
   const craft = useRef<THREE.Group>(null);
   const earthGroup = useRef<THREE.Group>(null);
   const marsFrame = useRef<THREE.Group>(null);
@@ -342,16 +362,27 @@ export function SpaceScene({ stage, focusSite, onFocusSite, run, reducedMotion, 
   const picture = useRef('');
   const sunLight = useRef<THREE.DirectionalLight>(null);
   const waited = useRef(0);
+  const globeTurn = useRef<{ yaw: number; tilt: number } | null>(null);
+  const dive = useRef({ time: 0, from: new THREE.Vector3(), look: new THREE.Vector3() });
+  const target = useMemo(() => new THREE.Vector3(), []);
+
+  useLayoutEffect(() => {
+    if (stage === 'APPROACH') approachLive.rolling = false;
+  }, [stage, run]);
 
   useLayoutEffect(() => {
     const departing = stage === 'APPROACH';
+    const choosing = stage === 'LAUNCH_SELECT';
     if (earthGroup.current) {
-      alignEarth(earthGroup.current, launchSite);
-      earthAligned.current = true;
-      earthGroup.current.visible = departing;
+      if (!choosing) {
+        alignEarth(earthGroup.current, launchSite);
+        earthGroup.current.scale.setScalar(1);
+        earthAligned.current = true;
+      }
+      earthGroup.current.visible = departing || choosing;
     }
-    if (marsFrame.current) marsFrame.current.visible = !departing;
-    if (craft.current) craft.current.visible = !departing;
+    if (marsFrame.current) marsFrame.current.visible = !departing && !choosing;
+    if (craft.current) craft.current.visible = !departing && !choosing;
     if (departing) approachLive.launchProgress = 0;
   }, [stage, launchSite]);
 
@@ -368,8 +399,51 @@ export function SpaceScene({ stage, focusSite, onFocusSite, run, reducedMotion, 
     if (waiting) waited.current += delta;
     // The film may drop to 10 frames a second before it starts to run slow.
     else if (!(stage === 'APPROACH' && launchHold !== null)) time.current += Math.min(delta, stage === 'APPROACH' ? 0.1 : 0.05);
+    if (stage === 'APPROACH' && !waiting) approachLive.rolling = true;
     const t = time.current;
     const ease = (x: number) => x * x * (3 - 2 * x);
+
+    if (stage === 'LAUNCH_SELECT') {
+      const earth = earthGroup.current;
+      if (sunLight.current) sunLight.current.intensity = 3.1;
+      if (!earth) return;
+      earth.visible = true;
+      earth.position.set(0, 0, 0);
+      earth.scale.setScalar(PLANET_RADIUS / EARTH_RADIUS);
+      // The globe stands beside the panel (above it on tall screens) and turns the site in focus
+      // toward the camera, north always up.
+      const portrait = size.width / size.height < 1;
+      const frame = portrait ? target.set(0, -62, 0) : target.set(48, 4, 0);
+      const away = portrait ? 390 : 335;
+      const p = siteOnGlobe(launchSite);
+      const yaw = Math.atan2(frame.x, away) - Math.atan2(p.x, p.z);
+      const tilt = Math.asin(p.y) * 0.8 - frame.y / away;
+      const first = globeTurn.current === null;
+      const turned = globeTurn.current ?? { yaw: yaw - 0.9, tilt: tilt + 0.12 };
+      turned.yaw = dampAngle(turned.yaw, yaw, reducedMotion ? 40 : 2.1, delta);
+      turned.tilt = THREE.MathUtils.damp(turned.tilt, tilt, reducedMotion ? 40 : 2.1, delta);
+      globeTurn.current = turned;
+      earth.rotation.set(turned.tilt, turned.yaw, 0, 'XYZ');
+      if (!leaving) {
+        dive.current.time = 0;
+        if (first) { camera.position.set(frame.x, frame.y, away + (reducedMotion ? 0 : 110)); look.copy(frame); }
+        else { camera.position.lerp(frame.clone().setZ(away), 1 - Math.exp(-delta * 1.7)); look.lerp(frame, 1 - Math.exp(-delta * 2)); }
+        camera.lookAt(look);
+        return;
+      }
+      // Confirmed: fall toward the site. A cloud-white fade (see App) hides the cut to the pad.
+      if (dive.current.time === 0) { dive.current.from.copy(camera.position); dive.current.look.copy(look); }
+      dive.current.time += Math.min(delta, 0.05);
+      const k = Math.min(1, dive.current.time / (reducedMotion ? 0.3 : STAGE_SECONDS.LAUNCH_SELECT));
+      const site = earth.localToWorld(p.clone().multiplyScalar(EARTH_RADIUS));
+      if (!reducedMotion) {
+        camera.position.lerpVectors(dive.current.from, site.clone().multiplyScalar(1.1), Math.pow(k, 2.3));
+        look.lerpVectors(dive.current.look, site, ease(Math.min(1, k * 1.6)));
+      }
+      camera.lookAt(look);
+      if (k >= 1 && done.current !== key) { done.current = key; onComplete('LAUNCH_SELECT', run); }
+      return;
+    }
 
     if (stage !== 'APPROACH') {
       if (marsFrame.current) {
@@ -508,8 +582,9 @@ export function SpaceScene({ stage, focusSite, onFocusSite, run, reducedMotion, 
       </group>
       <group ref={earthGroup}>
         <EarthLaunch maps={globe} siteId={launchSite} />
+        {stage === 'LAUNCH_SELECT' && <LaunchGlobe focus={launchSite} still={reducedMotion} leaving={leaving} onFocus={onFocusLaunch} />}
       </group>
-      <LaunchSite active={stage === 'APPROACH'} siteId={launchSite} reducedMotion={reducedMotion} globe={globe.day} weather={globe.clouds} />
+      {prepared && <LaunchSite active={stage === 'APPROACH'} siteId={padSite} reducedMotion={reducedMotion} globe={globe.day} weather={globe.clouds} />}
       <group ref={craft} position={[24, 18, 620]} scale={stage === 'ENTRY' ? 0.09 : 0.7}>
         <Aeroshell heat={heat} cruiseOffset={cruiseOffset} showCruise />
       </group>
