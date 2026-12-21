@@ -85,6 +85,46 @@ export const vi: LocaleMessages = {
   'approach.footnote': 'Tàu đổ bộ có người theo ý tưởng · quả cầu dựng từ ảnh Viking của NASA và dữ liệu độ cao MOLA, địa hình được phóng đại 4 lần',
 
   // ---- Chọn điểm hạ cánh ----
+  'launchSite.aria': 'Chọn nơi phóng',
+  'launchSite.marker': 'Nơi phóng',
+  'launchSite.question': 'Sứ mệnh rời Trái Đất từ đâu?',
+  'launchSite.why.simple': 'Trái Đất quay về phía đông. Gần xích đạo, chuyển động đó cho tên lửa thêm tốc độ miễn phí.',
+  'launchSite.why.detailed': 'Chuyển động tự quay của Trái Đất đưa mặt đất về phía đông, nhanh nhất ở xích đạo. Tên lửa bay về phía đông giữ được tốc độ đó mà không tốn nhiên liệu.',
+  'launchSite.status.operational': 'Đang hoạt động',
+  'launchSite.status.proposed': 'Dự kiến',
+  'launchSite.status.hypothetical': 'Hư cấu',
+  'launchSite.path': 'Hướng bay',
+  'launchSite.spin': 'Tốc độ từ sự tự quay',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': 'Nguồn về {site}',
+  'launchSite.footnote': 'Bờ biển, biển và núi là thật. Bệ phóng, tháp và tên lửa giống nhau ở mọi nơi và chỉ là khái niệm.',
+  'launchSite.confirm': 'Phóng từ {site}',
+
+  'launchSite.lombok.summary': 'Một bệ phóng được tạo ra cho trình mô phỏng này, ở vùng đông nam khô hạn của đảo. Lombok không phải ứng viên chính thức cho sân bay vũ trụ.',
+  'launchSite.lombok.gains': 'Chỉ cách xích đạo 9°, phía nam là đại dương rộng mở.',
+  'launchSite.lombok.risks': 'Cần nghiên cứu về an toàn, đường bay và hạ tầng. Bay về phía nam, tên lửa mất lực đẩy từ sự tự quay của Trái Đất.',
+  'launchSite.lombok.path': 'Nam tây nam, trên Ấn Độ Dương',
+
+  'launchSite.biak.summary': 'Ứng viên chính cho sân bay vũ trụ quốc gia của Indonesia, trên bờ bắc một hòn đảo ở Papua.',
+  'launchSite.biak.gains': 'Cách xích đạo khoảng 1°, phía đông là Thái Bình Dương rộng mở.',
+  'launchSite.biak.risks': 'Chưa được xây dựng, và người dân Biak còn chia rẽ ý kiến.',
+  'launchSite.biak.path': 'Đông, trên Thái Bình Dương',
+
+  'launchSite.kourou.summary': 'Sân bay vũ trụ đang hoạt động của châu Âu ở Guiana thuộc Pháp, nơi phóng Ariane 6 và Vega C. Kính thiên văn Webb rời đi từ đây.',
+  'launchSite.kourou.gains': 'Cách xích đạo khoảng 5°, biển rộng mở ở phía bắc và phía đông.',
+  'launchSite.kourou.risks': 'Nóng ẩm quanh năm. Các bộ phận tên lửa vượt Đại Tây Dương bằng tàu biển.',
+  'launchSite.kourou.path': 'Đông, trên Đại Tây Dương',
+
+  'launchSite.kennedy.summary': 'Trung tâm phóng của NASA ở Florida, dùng chung với các đối tác thương mại. Các chuyến bay Artemis có người lái bắt đầu ở đây, và Europa Clipper cũng rời đi từ đây để đến Sao Mộc.',
+  'launchSite.kennedy.gains': 'Mọi thứ cần cho một chuyến phóng có người đều đã sẵn sàng.',
+  'launchSite.kennedy.risks': 'Xa xích đạo nhất trong năm nơi, và dễ gặp bão cùng sét.',
+  'launchSite.kennedy.path': 'Đông, trên Đại Tây Dương',
+
+  'launchSite.wenchang.summary': 'Bãi phóng hiện đại của Trung Quốc trên bờ biển đảo Hải Nam. Tianwen-1 rời nơi này đi Sao Hỏa năm 2020.',
+  'launchSite.wenchang.gains': 'Tên lửa lớn đến bằng đường biển, và vùng nước phía đông rộng mở.',
+  'launchSite.wenchang.risks': 'Bão vào mùa hè và mùa thu. Đường bay đi gần Philippines.',
+  'launchSite.wenchang.path': 'Đông, trên Biển Đông',
+
   'site.aria': 'Chọn điểm hạ cánh',
   'site.marker': 'Chọn điểm hạ cánh',
   'site.question': 'Nhân loại sẽ hạ cánh ở đâu?',

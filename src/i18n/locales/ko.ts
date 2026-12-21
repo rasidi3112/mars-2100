@@ -86,6 +86,46 @@ export const ko: LocaleMessages = {
   'approach.footnote': '개념 단계의 유인 착륙선 · 화성 모형은 NASA Viking 영상과 MOLA 고도 자료를 사용(지형 높낮이 4배 과장)',
 
   // ---- 착륙 지점 선택 ----
+  'launchSite.aria': '발사장 선택',
+  'launchSite.marker': '발사장',
+  'launchSite.question': '임무는 지구 어디에서 출발하나요?',
+  'launchSite.why.simple': '지구는 동쪽으로 돕니다. 적도 근처에서는 그 덕분에 로켓이 공짜로 속도를 더 얻습니다.',
+  'launchSite.why.detailed': '지구 자전은 땅을 동쪽으로 옮기며 적도에서 가장 빠릅니다. 동쪽으로 나는 로켓은 그 속도를 연료 없이 얻습니다.',
+  'launchSite.status.operational': '운영 중',
+  'launchSite.status.proposed': '계획 중',
+  'launchSite.status.hypothetical': '가상',
+  'launchSite.path': '비행 경로',
+  'launchSite.spin': '지구 자전에서 얻는 속도',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': '{site} 자료',
+  'launchSite.footnote': '해안, 바다, 산은 실제입니다. 발사대, 발사탑, 로켓은 어디서나 같은 개념상의 모형입니다.',
+  'launchSite.confirm': '{site}에서 발사',
+
+  'launchSite.lombok.summary': '이 시뮬레이터를 위해 지어낸 발사대로, 섬의 건조한 남동부에 있습니다. Lombok은 공식 우주항 후보지가 아닙니다.',
+  'launchSite.lombok.gains': '적도에서 겨우 9° 떨어져 있고, 남쪽은 탁 트인 바다입니다.',
+  'launchSite.lombok.risks': '안전, 비행 경로, 기반 시설을 모두 연구해야 합니다. 남쪽으로 날면 로켓은 지구 자전의 도움을 잃습니다.',
+  'launchSite.lombok.path': '남남서, 인도양 상공',
+
+  'launchSite.biak.summary': '인도네시아 국가 우주항의 주요 후보지로, 파푸아에 있는 섬의 북쪽 해안에 있습니다.',
+  'launchSite.biak.gains': '적도에서 약 1° 떨어져 있고, 동쪽으로 태평양이 열려 있습니다.',
+  'launchSite.biak.risks': '아직 지어지지 않았고, Biak 주민들의 의견은 나뉘어 있습니다.',
+  'launchSite.biak.path': '동쪽, 태평양 상공',
+
+  'launchSite.kourou.summary': '프랑스령 기아나에서 운영 중인 유럽의 우주항으로, Ariane 6와 Vega C의 본거지입니다. Webb 망원경이 여기서 떠났습니다.',
+  'launchSite.kourou.gains': '적도에서 약 5° 떨어져 있고, 북쪽과 동쪽으로 바다가 열려 있습니다.',
+  'launchSite.kourou.risks': '일 년 내내 덥고 습합니다. 로켓 부품은 배로 대서양을 건넙니다.',
+  'launchSite.kourou.path': '동쪽, 대서양 상공',
+
+  'launchSite.kennedy.summary': '플로리다에 있는 NASA의 발사 센터로, 민간 기업도 함께 씁니다. Artemis 유인 비행이 여기서 시작되고, 목성으로 가는 Europa Clipper도 여기서 떠났습니다.',
+  'launchSite.kennedy.gains': '유인 발사에 필요한 것이 이미 모두 갖춰져 있습니다.',
+  'launchSite.kennedy.risks': '다섯 곳 가운데 적도에서 가장 멀고, 허리케인과 번개에 노출됩니다.',
+  'launchSite.kennedy.path': '동쪽, 대서양 상공',
+
+  'launchSite.wenchang.summary': '하이난섬 해안에 있는 중국의 현대식 발사장입니다. Tianwen-1이 2020년에 여기서 화성으로 떠났습니다.',
+  'launchSite.wenchang.gains': '큰 로켓은 바닷길로 도착하고, 동쪽 바다는 트여 있습니다.',
+  'launchSite.wenchang.risks': '여름과 가을에 태풍이 옵니다. 비행 경로는 필리핀 가까이를 지납니다.',
+  'launchSite.wenchang.path': '동쪽, 남중국해 상공',
+
   'site.aria': '착륙 지점 고르기',
   'site.marker': '착륙 지점 고르기',
   'site.question': '인류는 어디에 착륙할까요?',

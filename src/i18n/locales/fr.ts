@@ -86,6 +86,46 @@ export const fr: LocaleMessages = {
   'approach.footnote': 'Atterrisseur habité conceptuel · globe tiré d’images Viking de la NASA et des altitudes MOLA, relief exagéré 4 fois',
 
   // ---- Choix du site ----
+  'launchSite.aria': 'Choisis un site de lancement',
+  'launchSite.marker': 'Site de lancement',
+  'launchSite.question': 'D’où la mission quitte-t-elle la Terre ?',
+  'launchSite.why.simple': 'La Terre tourne vers l’est. Près de l’équateur, cette rotation donne à la fusée un surplus de vitesse gratuit.',
+  'launchSite.why.detailed': 'La rotation de la Terre entraîne le sol vers l’est, le plus vite à l’équateur. Une fusée qui vole vers l’est garde cette vitesse sans effort.',
+  'launchSite.status.operational': 'En service',
+  'launchSite.status.proposed': 'Prévu',
+  'launchSite.status.hypothetical': 'Fictif',
+  'launchSite.path': 'Trajectoire de vol',
+  'launchSite.spin': 'Vitesse due à la rotation',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': 'Sources pour {site}',
+  'launchSite.footnote': 'La côte, la mer et les montagnes sont réelles. Le pas de tir, la tour et la fusée sont partout les mêmes et restent conceptuels.',
+  'launchSite.confirm': 'Décoller de {site}',
+
+  'launchSite.lombok.summary': 'Un pas de tir inventé pour ce simulateur, dans le sud-est sec de l’île. Lombok n’est pas un candidat officiel pour un port spatial.',
+  'launchSite.lombok.gains': 'À seulement 9° de l’équateur, avec l’océan ouvert au sud.',
+  'launchSite.lombok.risks': 'La sécurité, la trajectoire et l’infrastructure restent à étudier. En volant vers le sud, la fusée perd l’élan de la rotation terrestre.',
+  'launchSite.lombok.path': 'Sud-sud-ouest, au-dessus de l’océan Indien',
+
+  'launchSite.biak.summary': 'Le principal candidat pour un port spatial national en Indonésie, sur la côte nord d’une île de Papouasie.',
+  'launchSite.biak.gains': 'À environ 1° de l’équateur, avec le Pacifique ouvert à l’est.',
+  'launchSite.biak.risks': 'Pas encore construit, et les habitants de Biak sont partagés.',
+  'launchSite.biak.path': 'Est, au-dessus de l’océan Pacifique',
+
+  'launchSite.kourou.summary': 'Le port spatial européen en service en Guyane, base d’Ariane 6 et de Vega C. Le télescope Webb est parti d’ici.',
+  'launchSite.kourou.gains': 'À environ 5° de l’équateur, avec la mer ouverte au nord et à l’est.',
+  'launchSite.kourou.risks': 'Chaud et humide toute l’année. Les éléments des fusées traversent l’Atlantique en bateau.',
+  'launchSite.kourou.path': 'Est, au-dessus de l’océan Atlantique',
+
+  'launchSite.kennedy.summary': 'Le centre de lancement de NASA en Floride, partagé avec des partenaires commerciaux. Les vols habités Artemis partent d’ici, comme Europa Clipper en route vers Jupiter.',
+  'launchSite.kennedy.gains': 'Tout ce qu’exige un lancement habité est déjà en place.',
+  'launchSite.kennedy.risks': 'Le plus éloigné de l’équateur des cinq, exposé aux ouragans et à la foudre.',
+  'launchSite.kennedy.path': 'Est, au-dessus de l’océan Atlantique',
+
+  'launchSite.wenchang.summary': 'Le site de lancement moderne de la Chine, sur la côte de l’île de Hainan. Tianwen-1 est partie d’ici vers Mars en 2020.',
+  'launchSite.wenchang.gains': 'Les grandes fusées arrivent par la mer, et les eaux à l’est sont dégagées.',
+  'launchSite.wenchang.risks': 'Typhons en été et en automne. La trajectoire passe près des Philippines.',
+  'launchSite.wenchang.path': 'Est, au-dessus de la mer de Chine méridionale',
+
   'site.aria': 'Choisir un site d’atterrissage',
   'site.marker': 'Choisir un site d’atterrissage',
   'site.question': 'Où l’humanité va-t-elle atterrir ?',

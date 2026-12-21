@@ -85,6 +85,46 @@ export const ja: LocaleMessages = {
   'approach.footnote': '構想段階の有人着陸機 · 火星の球体は NASA の Viking 画像と MOLA 標高データを使用（起伏は 4 倍に強調）',
 
   // ---- 着陸地点の選択 ----
+  'launchSite.aria': '発射場を選ぶ',
+  'launchSite.marker': '発射場',
+  'launchSite.question': 'ミッションは地球のどこから出発しますか？',
+  'launchSite.why.simple': '地球は東へ回っています。赤道の近くでは、その勢いでロケットが余分な速さをただで得られます。',
+  'launchSite.why.detailed': '地球の自転は地面を東へ運び、赤道で最も速くなります。東へ飛ぶロケットは、その速度を燃料なしで受け取れます。',
+  'launchSite.status.operational': '運用中',
+  'launchSite.status.proposed': '計画中',
+  'launchSite.status.hypothetical': '架空',
+  'launchSite.path': '飛行経路',
+  'launchSite.spin': '地球の自転による速度',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': '{site} の資料',
+  'launchSite.footnote': '海岸、海、山は本物です。発射台、発射塔、ロケットはどこでも同じ概念上のものです。',
+  'launchSite.confirm': '{site} から打ち上げ',
+
+  'launchSite.lombok.summary': 'このシミュレーターのために考えた発射台で、島の乾いた南東部にあります。Lombok は正式な宇宙港の候補地ではありません。',
+  'launchSite.lombok.gains': '赤道からわずか 9°で、南には外洋が広がります。',
+  'launchSite.lombok.risks': '安全、飛行経路、設備の調査が必要です。南へ飛ぶと、ロケットは地球の自転の助けを失います。',
+  'launchSite.lombok.path': '南南西、インド洋上空',
+
+  'launchSite.biak.summary': 'インドネシアの国立宇宙港の最有力候補地で、パプアの島の北岸にあります。',
+  'launchSite.biak.gains': '赤道から約 1°で、東には太平洋が開けています。',
+  'launchSite.biak.risks': 'まだ建設されておらず、Biak の住民の意見は分かれています。',
+  'launchSite.biak.path': '東、太平洋上空',
+
+  'launchSite.kourou.summary': 'フランス領ギアナにあるヨーロッパの現役の宇宙港で、Ariane 6 と Vega C の拠点です。Webb 望遠鏡もここから旅立ちました。',
+  'launchSite.kourou.gains': '赤道から約 5°で、北と東に海が開けています。',
+  'launchSite.kourou.risks': '一年中暑く湿っています。ロケットの部品は船で大西洋を渡ります。',
+  'launchSite.kourou.path': '東、大西洋上空',
+
+  'launchSite.kennedy.summary': 'フロリダにある NASA の打ち上げ拠点で、民間企業も使います。Artemis の有人飛行はここから始まり、木星へ向かう Europa Clipper もここから出発しました。',
+  'launchSite.kennedy.gains': '有人打ち上げに必要なものがすでにそろっています。',
+  'launchSite.kennedy.risks': '五か所の中で赤道から最も遠く、ハリケーンと雷の影響を受けます。',
+  'launchSite.kennedy.path': '東、大西洋上空',
+
+  'launchSite.wenchang.summary': '海南島の海岸にある中国の近代的な発射場です。Tianwen-1 は 2020 年にここから火星へ旅立ちました。',
+  'launchSite.wenchang.gains': '大型ロケットは海路で届き、東の海は開けています。',
+  'launchSite.wenchang.risks': '夏と秋に台風が来ます。飛行経路はフィリピンの近くを通ります。',
+  'launchSite.wenchang.path': '東、南シナ海上空',
+
   'site.aria': '着陸地点を選ぶ',
   'site.marker': '着陸地点を選ぶ',
   'site.question': '人類はどこに着陸する？',

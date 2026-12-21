@@ -85,6 +85,46 @@ export const ptBR: LocaleMessages = {
   'approach.footnote': 'Módulo de pouso tripulado conceitual · globo feito com imagens Viking da NASA e dados de altitude do MOLA, relevo exagerado 4 vezes',
 
   // ---- Escolha do local ----
+  'launchSite.aria': 'Escolha um local de lançamento',
+  'launchSite.marker': 'Local de lançamento',
+  'launchSite.question': 'De onde a missão sai da Terra?',
+  'launchSite.why.simple': 'A Terra gira para o leste. Perto do equador, esse giro dá ao foguete velocidade extra de graça.',
+  'launchSite.why.detailed': 'A rotação da Terra leva o solo para o leste, mais depressa no equador. Um foguete que voa para o leste mantém essa velocidade sem custo.',
+  'launchSite.status.operational': 'Em uso',
+  'launchSite.status.proposed': 'Planejado',
+  'launchSite.status.hypothetical': 'Fictício',
+  'launchSite.path': 'Trajetória de voo',
+  'launchSite.spin': 'Velocidade do giro da Terra',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': 'Fontes sobre {site}',
+  'launchSite.footnote': 'A costa, o mar e as montanhas são reais. A plataforma, a torre e o foguete são os mesmos em todos os locais e são conceituais.',
+  'launchSite.confirm': 'Lançar de {site}',
+
+  'launchSite.lombok.summary': 'Uma plataforma inventada para este simulador, no sudeste seco da ilha. Lombok não é candidata oficial a centro espacial.',
+  'launchSite.lombok.gains': 'A apenas 9° do equador, com oceano aberto ao sul.',
+  'launchSite.lombok.risks': 'Seria preciso estudar segurança, trajetória e infraestrutura. Voando para o sul, o foguete perde o impulso do giro da Terra.',
+  'launchSite.lombok.path': 'Sul-sudoeste, sobre o oceano Índico',
+
+  'launchSite.biak.summary': 'A principal candidata a centro espacial nacional da Indonésia, na costa norte de uma ilha de Papua.',
+  'launchSite.biak.gains': 'A cerca de 1° do equador, com o Pacífico aberto a leste.',
+  'launchSite.biak.risks': 'Ainda não foi construído, e a população de Biak está dividida.',
+  'launchSite.biak.path': 'Leste, sobre o oceano Pacífico',
+
+  'launchSite.kourou.summary': 'O centro espacial europeu em operação na Guiana Francesa, casa do Ariane 6 e do Vega C. O telescópio Webb partiu daqui.',
+  'launchSite.kourou.gains': 'A cerca de 5° do equador, com mar aberto ao norte e a leste.',
+  'launchSite.kourou.risks': 'Quente e úmido o ano todo. As peças dos foguetes cruzam o Atlântico de navio.',
+  'launchSite.kourou.path': 'Leste, sobre o oceano Atlântico',
+
+  'launchSite.kennedy.summary': 'O centro de lançamento da NASA na Flórida, dividido com parceiros comerciais. Os voos tripulados Artemis começam aqui, e daqui partiu a Europa Clipper rumo a Júpiter.',
+  'launchSite.kennedy.gains': 'Tudo o que um lançamento tripulado exige já está pronto.',
+  'launchSite.kennedy.risks': 'O mais distante do equador entre os cinco, e exposto a furacões e raios.',
+  'launchSite.kennedy.path': 'Leste, sobre o oceano Atlântico',
+
+  'launchSite.wenchang.summary': 'O moderno centro de lançamento da China na costa da ilha de Hainan. A Tianwen-1 partiu daqui para Marte em 2020.',
+  'launchSite.wenchang.gains': 'Foguetes grandes chegam pelo mar, e as águas a leste são abertas.',
+  'launchSite.wenchang.risks': 'Tufões no verão e no outono. A trajetória passa perto das Filipinas.',
+  'launchSite.wenchang.path': 'Leste, sobre o mar do Sul da China',
+
   'site.aria': 'Escolha um local de pouso',
   'site.marker': 'Escolha um local de pouso',
   'site.question': 'Onde a humanidade vai pousar?',

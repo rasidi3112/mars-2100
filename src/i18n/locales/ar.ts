@@ -87,6 +87,46 @@ export const ar: LocaleMessages = {
   'approach.footnote': 'مركبة هبوط مأهولة تصوّرية · الكرة مبنية على صور Viking من NASA وبيانات ارتفاع MOLA، مع تضخيم التضاريس 4 مرات',
 
   // ---- اختيار الموقع ----
+  'launchSite.aria': 'اختر موقع الإطلاق',
+  'launchSite.marker': 'موقع الإطلاق',
+  'launchSite.question': 'من أين تغادر المهمة الأرض؟',
+  'launchSite.why.simple': 'تدور الأرض نحو الشرق. بالقرب من خط الاستواء يمنح ذلك الصاروخ سرعة إضافية مجانًا.',
+  'launchSite.why.detailed': 'دوران الأرض يحمل سطحها نحو الشرق، وأسرع ما يكون عند خط الاستواء. الصاروخ الذي يطير شرقًا يحتفظ بهذه السرعة دون كلفة.',
+  'launchSite.status.operational': 'قيد التشغيل',
+  'launchSite.status.proposed': 'مخطط له',
+  'launchSite.status.hypothetical': 'خيالي',
+  'launchSite.path': 'مسار الطيران',
+  'launchSite.spin': 'السرعة من دوران الأرض',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': 'مصادر عن {site}',
+  'launchSite.footnote': 'الساحل والبحر والجبال حقيقية. أما المنصة والبرج والصاروخ فهي نفسها في كل المواقع وهي تصوّرية.',
+  'launchSite.confirm': 'الإطلاق من {site}',
+
+  'launchSite.lombok.summary': 'منصة مبتكرة لهذا المحاكي في الجنوب الشرقي الجاف من الجزيرة. Lombok ليست مرشحة رسمية لميناء فضائي.',
+  'launchSite.lombok.gains': 'تبعد 9° فقط عن خط الاستواء، ومحيط مفتوح إلى الجنوب.',
+  'launchSite.lombok.risks': 'تحتاج السلامة ومسار الطيران والبنية التحتية إلى دراسة. وعند الطيران جنوبًا يفقد الصاروخ دفعة دوران الأرض.',
+  'launchSite.lombok.path': 'جنوب جنوب غرب، فوق المحيط الهندي',
+
+  'launchSite.biak.summary': 'المرشح الرئيسي لميناء فضائي وطني في إندونيسيا، على الساحل الشمالي لجزيرة في بابوا.',
+  'launchSite.biak.gains': 'على بعد نحو 1° من خط الاستواء، والمحيط الهادئ مفتوح إلى الشرق.',
+  'launchSite.biak.risks': 'لم يُبنَ بعد، وآراء سكان Biak منقسمة حوله.',
+  'launchSite.biak.path': 'شرقًا، فوق المحيط الهادئ',
+
+  'launchSite.kourou.summary': 'الميناء الفضائي الأوروبي العامل في غويانا الفرنسية، وموطن Ariane 6 و Vega C. من هنا انطلق تلسكوب Webb.',
+  'launchSite.kourou.gains': 'على بعد نحو 5° من خط الاستواء، والبحر مفتوح شمالًا وشرقًا.',
+  'launchSite.kourou.risks': 'حار ورطب طوال العام. تعبر أجزاء الصواريخ المحيط الأطلسي بالسفن.',
+  'launchSite.kourou.path': 'شرقًا، فوق المحيط الأطلسي',
+
+  'launchSite.kennedy.summary': 'مركز إطلاق NASA في فلوريدا، ويشاركها فيه شركاء تجاريون. من هنا تبدأ رحلات Artemis المأهولة، ومن هنا انطلق Europa Clipper نحو المشتري.',
+  'launchSite.kennedy.gains': 'كل ما يحتاجه إطلاق مأهول موجود بالفعل.',
+  'launchSite.kennedy.risks': 'الأبعد عن خط الاستواء بين المواقع الخمسة، ومعرّض للأعاصير والبرق.',
+  'launchSite.kennedy.path': 'شرقًا، فوق المحيط الأطلسي',
+
+  'launchSite.wenchang.summary': 'موقع الإطلاق الصيني الحديث على ساحل جزيرة هاينان. من هنا انطلق Tianwen-1 إلى المريخ عام 2020.',
+  'launchSite.wenchang.gains': 'تصل الصواريخ الكبيرة بحرًا، والمياه إلى الشرق مفتوحة.',
+  'launchSite.wenchang.risks': 'أعاصير التيفون في الصيف والخريف. يمر مسار الطيران قرب الفلبين.',
+  'launchSite.wenchang.path': 'شرقًا، فوق بحر الصين الجنوبي',
+
   'site.aria': 'اختر موقع الهبوط',
   'site.marker': 'اختر موقع الهبوط',
   'site.question': 'أين ستهبط البشرية؟',

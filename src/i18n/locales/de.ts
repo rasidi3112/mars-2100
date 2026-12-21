@@ -85,6 +85,46 @@ export const de: LocaleMessages = {
   'approach.footnote': 'Konzept einer bemannten Landefähre · Globus aus NASA-Viking-Bildern und MOLA-Höhendaten, Relief 4-fach überhöht',
 
   // ---- Landeplatzwahl ----
+  'launchSite.aria': 'Startplatz wählen',
+  'launchSite.marker': 'Startplatz',
+  'launchSite.question': 'Von wo verlässt die Mission die Erde?',
+  'launchSite.why.simple': 'Die Erde dreht sich nach Osten. Nahe am Äquator gibt das einer Rakete kostenlos zusätzliche Geschwindigkeit.',
+  'launchSite.why.detailed': 'Die Erddrehung trägt den Boden nach Osten, am Äquator am schnellsten. Eine Rakete, die nach Osten fliegt, behält diese Geschwindigkeit ohne Aufwand.',
+  'launchSite.status.operational': 'In Betrieb',
+  'launchSite.status.proposed': 'Geplant',
+  'launchSite.status.hypothetical': 'Fiktiv',
+  'launchSite.path': 'Flugrichtung',
+  'launchSite.spin': 'Tempo durch Erddrehung',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': 'Quellen zu {site}',
+  'launchSite.footnote': 'Küste, Meer und Berge sind echt. Rampe, Turm und Rakete sind überall gleich und nur ein Konzept.',
+  'launchSite.confirm': 'Starten von {site}',
+
+  'launchSite.lombok.summary': 'Eine für diesen Simulator erfundene Rampe im trockenen Südosten der Insel. Lombok ist kein offizieller Kandidat für einen Weltraumbahnhof.',
+  'launchSite.lombok.gains': 'Nur 9° vom Äquator entfernt, mit offenem Ozean im Süden.',
+  'launchSite.lombok.risks': 'Sicherheit, Flugbahn und Infrastruktur müssten erst untersucht werden. Beim Flug nach Süden verliert die Rakete den Schwung der Erddrehung.',
+  'launchSite.lombok.path': 'Südsüdwest, über den Indischen Ozean',
+
+  'launchSite.biak.summary': 'Indonesiens wichtigster Kandidat für einen nationalen Weltraumbahnhof, an der Nordküste einer Insel in Papua.',
+  'launchSite.biak.gains': 'Etwa 1° vom Äquator entfernt, mit offenem Pazifik im Osten.',
+  'launchSite.biak.risks': 'Noch nicht gebaut, und die Menschen auf Biak sind geteilter Meinung.',
+  'launchSite.biak.path': 'Osten, über den Pazifischen Ozean',
+
+  'launchSite.kourou.summary': 'Europas aktiver Weltraumbahnhof in Französisch-Guayana, Heimat von Ariane 6 und Vega C. Das Teleskop Webb startete hier.',
+  'launchSite.kourou.gains': 'Etwa 5° vom Äquator entfernt, mit offenem Meer im Norden und Osten.',
+  'launchSite.kourou.risks': 'Das ganze Jahr heiß und feucht. Raketenteile überqueren den Atlantik per Schiff.',
+  'launchSite.kourou.path': 'Osten, über den Atlantischen Ozean',
+
+  'launchSite.kennedy.summary': 'Das Startzentrum von NASA in Florida, das auch kommerzielle Partner nutzen. Hier beginnen die bemannten Artemis-Flüge, und hier startete Europa Clipper zum Jupiter.',
+  'launchSite.kennedy.gains': 'Alles, was ein bemannter Start braucht, ist schon vorhanden.',
+  'launchSite.kennedy.risks': 'Von den fünf am weitesten vom Äquator entfernt, dazu Hurrikane und Blitze.',
+  'launchSite.kennedy.path': 'Osten, über den Atlantischen Ozean',
+
+  'launchSite.wenchang.summary': 'Chinas moderner Startplatz an der Küste der Insel Hainan. Tianwen-1 brach hier 2020 zum Mars auf.',
+  'launchSite.wenchang.gains': 'Große Raketen kommen auf dem Seeweg, und das Wasser im Osten ist offen.',
+  'launchSite.wenchang.risks': 'Taifune im Sommer und Herbst. Die Flugbahn führt nahe an den Philippinen vorbei.',
+  'launchSite.wenchang.path': 'Osten, über das Südchinesische Meer',
+
   'site.aria': 'Einen Landeplatz wählen',
   'site.marker': 'Einen Landeplatz wählen',
   'site.question': 'Wo wird die Menschheit landen?',

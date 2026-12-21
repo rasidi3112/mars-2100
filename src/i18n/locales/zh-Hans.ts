@@ -85,6 +85,46 @@ export const zhHans: LocaleMessages = {
   'approach.footnote': '概念性载人着陆器 · 星球采用 NASA Viking 图像与 MOLA 高程数据，地形起伏放大 4 倍',
 
   // ---- 选择着陆点 ----
+  'launchSite.aria': '选择发射场',
+  'launchSite.marker': '发射场',
+  'launchSite.question': '任务从地球的哪里出发？',
+  'launchSite.why.simple': '地球向东自转。在赤道附近，这会让火箭免费获得额外的速度。',
+  'launchSite.why.detailed': '地球自转带着地面向东运动，赤道处最快。向东飞行的火箭可以不费燃料地获得这份速度。',
+  'launchSite.status.operational': '使用中',
+  'launchSite.status.proposed': '规划中',
+  'launchSite.status.hypothetical': '虚构',
+  'launchSite.path': '飞行方向',
+  'launchSite.spin': '来自地球自转的速度',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': '{site} 的资料来源',
+  'launchSite.footnote': '海岸、海洋和山脉是真实的。发射台、塔架和火箭在各地都相同，只是概念设计。',
+  'launchSite.confirm': '从 {site} 发射',
+
+  'launchSite.lombok.summary': '为本模拟器虚构的发射台，位于岛屿干燥的东南部。Lombok 不是官方的航天港候选地。',
+  'launchSite.lombok.gains': '距赤道仅 9°，南面是开阔的大洋。',
+  'launchSite.lombok.risks': '安全、飞行路线和基础设施都需要研究。向南飞行时，火箭得不到地球自转的助力。',
+  'launchSite.lombok.path': '南西南，飞越印度洋',
+
+  'launchSite.biak.summary': '印度尼西亚国家航天港的主要候选地，位于巴布亚一座岛屿的北岸。',
+  'launchSite.biak.gains': '距赤道约 1°，东面是开阔的太平洋。',
+  'launchSite.biak.risks': '尚未建成，Biak 居民对此意见不一。',
+  'launchSite.biak.path': '向东，飞越太平洋',
+
+  'launchSite.kourou.summary': '欧洲在法属圭亚那使用中的航天港，Ariane 6 和 Vega C 的基地。Webb 望远镜从这里出发。',
+  'launchSite.kourou.gains': '距赤道约 5°，北面和东面都是开阔的海面。',
+  'launchSite.kourou.risks': '全年炎热潮湿。火箭部件要乘船横渡大西洋。',
+  'launchSite.kourou.path': '向东，飞越大西洋',
+
+  'launchSite.kennedy.summary': 'NASA 位于佛罗里达的发射中心，与商业伙伴共用。Artemis 载人飞行从这里开始，Europa Clipper 也从这里飞往木星。',
+  'launchSite.kennedy.gains': '载人发射所需的一切都已齐备。',
+  'launchSite.kennedy.risks': '五个地点中离赤道最远，还会遇到飓风和雷电。',
+  'launchSite.kennedy.path': '向东，飞越大西洋',
+
+  'launchSite.wenchang.summary': '中国位于海南岛海岸的现代化发射场。Tianwen-1 于 2020 年从这里前往火星。',
+  'launchSite.wenchang.gains': '大型火箭由海路运来，东面海域开阔。',
+  'launchSite.wenchang.risks': '夏秋季有台风。飞行路线经过菲律宾附近。',
+  'launchSite.wenchang.path': '向东，飞越南海',
+
   'site.aria': '选择着陆点',
   'site.marker': '选择着陆点',
   'site.question': '人类将在哪里着陆？',

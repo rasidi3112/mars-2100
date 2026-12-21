@@ -85,6 +85,46 @@ export const it: LocaleMessages = {
   'approach.footnote': 'Lander con equipaggio concettuale · globo da immagini Viking della NASA e dati di quota MOLA, rilievo esagerato 4 volte',
 
   // ---- Scelta del sito ----
+  'launchSite.aria': 'Scegli un sito di lancio',
+  'launchSite.marker': 'Sito di lancio',
+  'launchSite.question': 'Da dove lascia la Terra la missione?',
+  'launchSite.why.simple': 'La Terra gira verso est. Vicino all’equatore questo dà al razzo velocità in più, gratis.',
+  'launchSite.why.detailed': 'La rotazione terrestre trascina il suolo verso est, più in fretta all’equatore. Un razzo che vola verso est mantiene quella velocità senza spesa.',
+  'launchSite.status.operational': 'In uso',
+  'launchSite.status.proposed': 'Previsto',
+  'launchSite.status.hypothetical': 'Immaginario',
+  'launchSite.path': 'Rotta di volo',
+  'launchSite.spin': 'Velocità dalla rotazione',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': 'Fonti su {site}',
+  'launchSite.footnote': 'La costa, il mare e le montagne sono reali. La rampa, la torre e il razzo sono gli stessi ovunque e sono concettuali.',
+  'launchSite.confirm': 'Lancia da {site}',
+
+  'launchSite.lombok.summary': 'Una rampa inventata per questo simulatore, nell’arido sud-est dell’isola. Lombok non è un candidato ufficiale come spazioporto.',
+  'launchSite.lombok.gains': 'A soli 9° dall’equatore, con l’oceano aperto a sud.',
+  'launchSite.lombok.risks': 'Sicurezza, rotta e infrastrutture sarebbero tutte da studiare. Volando verso sud, il razzo perde la spinta della rotazione terrestre.',
+  'launchSite.lombok.path': 'Sud-sud-ovest, sopra l’Oceano Indiano',
+
+  'launchSite.biak.summary': 'Il principale candidato a spazioporto nazionale dell’Indonesia, sulla costa nord di un’isola della Papua.',
+  'launchSite.biak.gains': 'A circa 1° dall’equatore, con il Pacifico aperto a est.',
+  'launchSite.biak.risks': 'Non ancora costruito, e gli abitanti di Biak sono divisi.',
+  'launchSite.biak.path': 'Est, sopra l’Oceano Pacifico',
+
+  'launchSite.kourou.summary': 'Lo spazioporto europeo in attività nella Guyana francese, sede di Ariane 6 e Vega C. Il telescopio Webb è partito da qui.',
+  'launchSite.kourou.gains': 'A circa 5° dall’equatore, con mare aperto a nord e a est.',
+  'launchSite.kourou.risks': 'Caldo e umido tutto l’anno. Le parti dei razzi attraversano l’Atlantico via nave.',
+  'launchSite.kourou.path': 'Est, sopra l’Oceano Atlantico',
+
+  'launchSite.kennedy.summary': 'Il centro di lancio della NASA in Florida, condiviso con partner commerciali. I voli Artemis con equipaggio partono da qui, come Europa Clipper diretta verso Giove.',
+  'launchSite.kennedy.gains': 'Tutto ciò che serve a un lancio con equipaggio è già pronto.',
+  'launchSite.kennedy.risks': 'Il più lontano dall’equatore dei cinque, ed esposto a uragani e fulmini.',
+  'launchSite.kennedy.path': 'Est, sopra l’Oceano Atlantico',
+
+  'launchSite.wenchang.summary': 'Il moderno sito di lancio cinese sulla costa dell’isola di Hainan. Tianwen-1 è partita da qui per Marte nel 2020.',
+  'launchSite.wenchang.gains': 'I razzi grandi arrivano via mare, e le acque a est sono libere.',
+  'launchSite.wenchang.risks': 'Tifoni in estate e in autunno. La rotta passa vicino alle Filippine.',
+  'launchSite.wenchang.path': 'Est, sopra il Mar Cinese Meridionale',
+
   'site.aria': 'Scegli un sito di atterraggio',
   'site.marker': 'Scegli un sito di atterraggio',
   'site.question': 'Dove atterrerà l’umanità?',

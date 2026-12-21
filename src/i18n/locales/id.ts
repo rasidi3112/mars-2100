@@ -85,6 +85,46 @@ export const id: LocaleMessages = {
   'approach.footnote': 'Konsep pendarat berawak · bola planet dari citra Viking NASA dan data ketinggian MOLA, relief diperbesar 4 kali',
 
   // ---- Pemilihan lokasi ----
+  'launchSite.aria': 'Pilih lokasi peluncuran',
+  'launchSite.marker': 'Lokasi peluncuran',
+  'launchSite.question': 'Dari mana misi ini meninggalkan Bumi?',
+  'launchSite.why.simple': 'Bumi berputar ke arah timur. Di dekat khatulistiwa, putaran itu memberi roket tambahan kecepatan gratis.',
+  'launchSite.why.detailed': 'Rotasi Bumi membawa permukaan tanah ke timur, paling cepat di khatulistiwa. Roket yang terbang ke timur ikut membawa kecepatan itu tanpa biaya.',
+  'launchSite.status.operational': 'Beroperasi',
+  'launchSite.status.proposed': 'Rencana',
+  'launchSite.status.hypothetical': 'Fiktif',
+  'launchSite.path': 'Jalur terbang',
+  'launchSite.spin': 'Kecepatan dari rotasi Bumi',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': 'Sumber untuk {site}',
+  'launchSite.footnote': 'Pantai, laut, dan gunungnya nyata. Landasan, menara, dan roketnya sama di semua lokasi dan hanya konsep.',
+  'launchSite.confirm': 'Luncurkan dari {site}',
+
+  'launchSite.lombok.summary': 'Landasan rekaan untuk simulator ini, di bagian tenggara pulau yang kering. Lombok bukan kandidat resmi bandar antariksa.',
+  'launchSite.lombok.gains': 'Hanya 9° dari khatulistiwa, dengan samudra terbuka di selatan.',
+  'launchSite.lombok.risks': 'Perlu studi keselamatan, jalur peluncuran, dan infrastruktur. Karena terbang ke selatan, roket kehilangan dorongan rotasi Bumi.',
+  'launchSite.lombok.path': 'Selatan-barat daya, di atas Samudra Hindia',
+
+  'launchSite.biak.summary': 'Kandidat utama bandar antariksa nasional Indonesia, di pantai utara sebuah pulau di Papua.',
+  'launchSite.biak.gains': 'Sekitar 1° dari khatulistiwa, dengan Samudra Pasifik terbuka di timur.',
+  'launchSite.biak.risks': 'Belum dibangun, dan pendapat warga Biak masih terbelah.',
+  'launchSite.biak.path': 'Timur, di atas Samudra Pasifik',
+
+  'launchSite.kourou.summary': 'Bandar antariksa Eropa yang beroperasi di Guyana Prancis, rumah bagi Ariane 6 dan Vega C. Teleskop Webb berangkat dari sini.',
+  'launchSite.kourou.gains': 'Sekitar 5° dari khatulistiwa, dengan laut terbuka di utara dan timur.',
+  'launchSite.kourou.risks': 'Panas dan lembap sepanjang tahun. Bagian roket harus menyeberangi Atlantik dengan kapal.',
+  'launchSite.kourou.path': 'Timur, di atas Samudra Atlantik',
+
+  'launchSite.kennedy.summary': 'Pusat peluncuran NASA di Florida, dipakai juga oleh mitra komersial. Penerbangan berawak Artemis dimulai di sini, begitu juga Europa Clipper yang menuju Jupiter.',
+  'launchSite.kennedy.gains': 'Semua yang dibutuhkan untuk peluncuran berawak sudah tersedia.',
+  'launchSite.kennedy.risks': 'Paling jauh dari khatulistiwa di antara kelima lokasi, dan rawan badai serta petir.',
+  'launchSite.kennedy.path': 'Timur, di atas Samudra Atlantik',
+
+  'launchSite.wenchang.summary': 'Lokasi peluncuran modern Tiongkok di pesisir Pulau Hainan. Tianwen-1 berangkat ke Mars dari sini pada 2020.',
+  'launchSite.wenchang.gains': 'Roket besar tiba lewat laut, dan perairan di timurnya terbuka.',
+  'launchSite.wenchang.risks': 'Musim topan pada musim panas dan gugur. Jalur terbangnya lewat dekat Filipina.',
+  'launchSite.wenchang.path': 'Timur, di atas Laut Tiongkok Selatan',
+
   'site.aria': 'Pilih lokasi pendaratan',
   'site.marker': 'Pilih lokasi pendaratan',
   'site.question': 'Di mana umat manusia akan mendarat?',

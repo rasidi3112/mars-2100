@@ -85,6 +85,46 @@ export const es: LocaleMessages = {
   'approach.footnote': 'Módulo de aterrizaje tripulado conceptual · globo con imágenes Viking de la NASA y datos de elevación MOLA, relieve exagerado 4 veces',
 
   // ---- Elección del lugar ----
+  'launchSite.aria': 'Elige un lugar de lanzamiento',
+  'launchSite.marker': 'Lugar de lanzamiento',
+  'launchSite.question': '¿Desde dónde sale la misión de la Tierra?',
+  'launchSite.why.simple': 'La Tierra gira hacia el este. Cerca del ecuador, ese giro le da al cohete velocidad extra gratis.',
+  'launchSite.why.detailed': 'La rotación de la Tierra arrastra el suelo hacia el este, con más rapidez en el ecuador. Un cohete que vuela al este conserva esa velocidad sin coste.',
+  'launchSite.status.operational': 'En uso',
+  'launchSite.status.proposed': 'Previsto',
+  'launchSite.status.hypothetical': 'Ficticio',
+  'launchSite.path': 'Trayectoria de vuelo',
+  'launchSite.spin': 'Velocidad por el giro de la Tierra',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': 'Fuentes sobre {site}',
+  'launchSite.footnote': 'La costa, el mar y las montañas son reales. La plataforma, la torre y el cohete son los mismos en todas partes y son conceptuales.',
+  'launchSite.confirm': 'Lanzar desde {site}',
+
+  'launchSite.lombok.summary': 'Una plataforma inventada para este simulador, en el sureste seco de la isla. Lombok no es candidata oficial a puerto espacial.',
+  'launchSite.lombok.gains': 'A solo 9° del ecuador, con océano abierto al sur.',
+  'launchSite.lombok.risks': 'Habría que estudiar la seguridad, la trayectoria y la infraestructura. Al volar hacia el sur, el cohete pierde el impulso del giro de la Tierra.',
+  'launchSite.lombok.path': 'Sur-suroeste, sobre el océano Índico',
+
+  'launchSite.biak.summary': 'La principal candidata a puerto espacial nacional de Indonesia, en la costa norte de una isla de Papúa.',
+  'launchSite.biak.gains': 'A cerca de 1° del ecuador, con el Pacífico abierto al este.',
+  'launchSite.biak.risks': 'Aún no está construido, y la población de Biak está dividida.',
+  'launchSite.biak.path': 'Este, sobre el océano Pacífico',
+
+  'launchSite.kourou.summary': 'El puerto espacial europeo en funcionamiento en la Guayana Francesa, sede de Ariane 6 y Vega C. El telescopio Webb salió de aquí.',
+  'launchSite.kourou.gains': 'A unos 5° del ecuador, con mar abierto al norte y al este.',
+  'launchSite.kourou.risks': 'Calor y humedad todo el año. Las piezas de los cohetes cruzan el Atlántico en barco.',
+  'launchSite.kourou.path': 'Este, sobre el océano Atlántico',
+
+  'launchSite.kennedy.summary': 'El centro de lanzamiento de NASA en Florida, compartido con socios comerciales. Los vuelos tripulados Artemis empiezan aquí, y de aquí salió Europa Clipper hacia Júpiter.',
+  'launchSite.kennedy.gains': 'Todo lo que necesita un lanzamiento tripulado ya está listo.',
+  'launchSite.kennedy.risks': 'El más alejado del ecuador de los cinco, y expuesto a huracanes y rayos.',
+  'launchSite.kennedy.path': 'Este, sobre el océano Atlántico',
+
+  'launchSite.wenchang.summary': 'El moderno centro de lanzamiento de China en la costa de la isla de Hainan. Tianwen-1 salió de aquí hacia Marte en 2020.',
+  'launchSite.wenchang.gains': 'Los cohetes grandes llegan por mar, y las aguas al este están abiertas.',
+  'launchSite.wenchang.risks': 'Tifones en verano y otoño. La trayectoria pasa cerca de Filipinas.',
+  'launchSite.wenchang.path': 'Este, sobre el mar de China Meridional',
+
   'site.aria': 'Elige un lugar de aterrizaje',
   'site.marker': 'Elige un lugar de aterrizaje',
   'site.question': '¿Dónde aterrizará la humanidad?',

@@ -86,6 +86,46 @@ export const tr: LocaleMessages = {
   'approach.footnote': 'Kavramsal insanlı iniş aracı · küre NASA Viking görüntüleri ve MOLA yükseklik verisinden; kabartma 4 kat abartılı',
 
   // ---- Yer seçimi ----
+  'launchSite.aria': 'Fırlatma yeri seç',
+  'launchSite.marker': 'Fırlatma yeri',
+  'launchSite.question': 'Görev Dünya’dan nereden ayrılıyor?',
+  'launchSite.why.simple': 'Dünya doğuya doğru döner. Ekvatora yakın yerlerde bu, rokete bedava ek hız verir.',
+  'launchSite.why.detailed': 'Dünya’nın dönüşü zemini doğuya taşır; bu hız en çok ekvatordadır. Doğuya uçan bir roket bu hızı bedelsiz korur.',
+  'launchSite.status.operational': 'Kullanımda',
+  'launchSite.status.proposed': 'Planlanan',
+  'launchSite.status.hypothetical': 'Kurgusal',
+  'launchSite.path': 'Uçuş yolu',
+  'launchSite.spin': 'Dünya’nın dönüşünden gelen hız',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': 'Kaynaklar: {site}',
+  'launchSite.footnote': 'Kıyı, deniz ve dağlar gerçektir. Rampa, kule ve roket her yerde aynıdır ve kavramsaldır.',
+  'launchSite.confirm': 'Fırlat: {site}',
+
+  'launchSite.lombok.summary': 'Bu simülatör için uydurulmuş bir rampa; adanın kurak güneydoğusunda. Lombok resmî bir uzay limanı adayı değildir.',
+  'launchSite.lombok.gains': 'Ekvatora yalnızca 9° uzakta, güneyi açık okyanus.',
+  'launchSite.lombok.risks': 'Güvenlik, uçuş yolu ve altyapının incelenmesi gerekir. Güneye uçan roket Dünya’nın dönüşünden gelen itkiyi kaybeder.',
+  'launchSite.lombok.path': 'Güney-güneybatı, Hint Okyanusu üzerinden',
+
+  'launchSite.biak.summary': 'Endonezya’nın ulusal uzay limanı için başlıca adayı; Papua’daki bir adanın kuzey kıyısında.',
+  'launchSite.biak.gains': 'Ekvatora yaklaşık 1° uzakta, doğusu açık Pasifik.',
+  'launchSite.biak.risks': 'Henüz inşa edilmedi ve Biak halkı bu konuda ikiye bölünmüş durumda.',
+  'launchSite.biak.path': 'Doğu, Büyük Okyanus üzerinden',
+
+  'launchSite.kourou.summary': 'Avrupa’nın Fransız Guyanası’nda çalışan uzay limanı; Ariane 6 ve Vega C buradan kalkar. Webb teleskobu buradan ayrıldı.',
+  'launchSite.kourou.gains': 'Ekvatora yaklaşık 5° uzakta, kuzeyi ve doğusu açık deniz.',
+  'launchSite.kourou.risks': 'Yıl boyu sıcak ve nemli. Roket parçaları Atlantik’i gemiyle geçer.',
+  'launchSite.kourou.path': 'Doğu, Atlas Okyanusu üzerinden',
+
+  'launchSite.kennedy.summary': 'NASA’nın ticari ortaklarla paylaştığı Florida’daki fırlatma merkezi. Mürettebatlı Artemis uçuşları burada başlar; Europa Clipper da Jüpiter’e buradan yola çıktı.',
+  'launchSite.kennedy.gains': 'Mürettebatlı bir fırlatma için gereken her şey hazır.',
+  'launchSite.kennedy.risks': 'Beş yer arasında ekvatora en uzak olanı; kasırga ve yıldırımlara açık.',
+  'launchSite.kennedy.path': 'Doğu, Atlas Okyanusu üzerinden',
+
+  'launchSite.wenchang.summary': 'Çin’in Hainan adası kıyısındaki modern fırlatma alanı. Tianwen-1, 2020’de Mars’a buradan yola çıktı.',
+  'launchSite.wenchang.gains': 'Büyük roketler deniz yoluyla gelir ve doğudaki sular açıktır.',
+  'launchSite.wenchang.risks': 'Yazın ve sonbaharda tayfunlar. Uçuş yolu Filipinler’in yakınından geçer.',
+  'launchSite.wenchang.path': 'Doğu, Güney Çin Denizi üzerinden',
+
   'site.aria': 'Bir iniş yeri seç',
   'site.marker': 'Bir iniş yeri seç',
   'site.question': 'İnsanlık nereye inecek?',

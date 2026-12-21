@@ -90,6 +90,46 @@ export const en = {
   'approach.footnote': 'Conceptual crewed lander · globe from NASA Viking images and MOLA elevation, relief exaggerated ×4',
 
   // ---- Site selection ----
+  'launchSite.aria': 'Choose a launch site',
+  'launchSite.marker': 'Launch site',
+  'launchSite.question': 'Where does the mission leave Earth?',
+  'launchSite.why.simple': 'Earth spins toward the east. Near the equator that gives a rocket extra speed for free.',
+  'launchSite.why.detailed': 'Earth’s spin carries the ground eastward, fastest at the equator. A rocket that flies east keeps that speed for free.',
+  'launchSite.status.operational': 'In use',
+  'launchSite.status.proposed': 'Planned',
+  'launchSite.status.hypothetical': 'Fictional',
+  'launchSite.path': 'Flight path',
+  'launchSite.spin': 'Speed from Earth’s spin',
+  'launchSite.spinValue': '{value} m/s',
+  'launchSite.sources': 'Sources for {site}',
+  'launchSite.footnote': 'The coast, the sea and the mountains are real. The pad, the tower and the rocket are the same conceptual ones everywhere.',
+  'launchSite.confirm': 'Launch from {site}',
+
+  'launchSite.lombok.summary': 'A pad invented for this simulator, in the dry southeast of the island. Lombok is not an official spaceport candidate.',
+  'launchSite.lombok.gains': 'Only 9° from the equator, with open ocean to the south.',
+  'launchSite.lombok.risks': 'Safety, flight path and infrastructure would all need study. Flying south, the rocket loses the push of Earth’s spin.',
+  'launchSite.lombok.path': 'South-southwest, over the Indian Ocean',
+
+  'launchSite.biak.summary': 'Indonesia’s main candidate for a national spaceport, on the north coast of an island in Papua.',
+  'launchSite.biak.gains': 'About 1° from the equator, with the open Pacific to the east.',
+  'launchSite.biak.risks': 'Not built yet, and the people of Biak are divided about it.',
+  'launchSite.biak.path': 'East, over the Pacific Ocean',
+
+  'launchSite.kourou.summary': 'Europe’s working spaceport in French Guiana, home of Ariane 6 and Vega C. The Webb telescope left from here.',
+  'launchSite.kourou.gains': 'About 5° from the equator, with open sea to the north and east.',
+  'launchSite.kourou.risks': 'Hot and humid all year. Rocket parts cross the Atlantic by ship.',
+  'launchSite.kourou.path': 'East, over the Atlantic Ocean',
+
+  'launchSite.kennedy.summary': 'NASA’s launch center in Florida, shared with commercial partners. Crewed Artemis flights start here, and so did Europa Clipper on its way to Jupiter.',
+  'launchSite.kennedy.gains': 'Everything a crew launch needs is already in place.',
+  'launchSite.kennedy.risks': 'The farthest of the five from the equator, and exposed to hurricanes and lightning.',
+  'launchSite.kennedy.path': 'East, over the Atlantic Ocean',
+
+  'launchSite.wenchang.summary': 'China’s modern launch site on the coast of Hainan island. Tianwen-1 left for Mars from here in 2020.',
+  'launchSite.wenchang.gains': 'Large rockets arrive by sea, and the water to the east is open.',
+  'launchSite.wenchang.risks': 'Typhoons in summer and autumn. The flight path passes near the Philippines.',
+  'launchSite.wenchang.path': 'East, over the South China Sea',
+
   'site.aria': 'Select a landing site',
   'site.marker': 'Select a landing site',
   'site.question': 'Where will humanity land?',

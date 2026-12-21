@@ -7,6 +7,15 @@ import type { Evidence } from '../mission/sites';
 // Turns simulation ids + values into text. Kept in one place so every screen
 // (HUD, 3D labels, report) words the same thing the same way in every language.
 
+// Country or region in the player's language, from the browser's own data.
+export function regionName(tr: Translator, code: string) {
+  try {
+    return new Intl.DisplayNames([tr.locale, 'en'], { type: 'region' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
 export const evidenceLabel = (tr: Translator, tag: Evidence) => tr.t(`common.evidence.${tag}`);
 export const evidenceLetter = (tr: Translator, tag: Evidence) => tr.t(`common.evidenceLetter.${tag}`);
 
