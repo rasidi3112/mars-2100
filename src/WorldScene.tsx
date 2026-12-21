@@ -429,8 +429,8 @@ function AdaptiveResolution() {
     s.time = 0;
     const floor = Math.min(ceiling, 0.7);
     let next = s.scale;
-    if (fps < 26) { next = Math.max(floor / ceiling, s.scale * 0.82); s.steady = 0; }
-    else if (fps > 52) { s.steady += 1; if (s.steady >= 3) { next = Math.min(1, s.scale * 1.12); s.steady = 0; } }
+    if (fps < 34) { next = Math.max(floor / ceiling, s.scale * (fps < 22 ? 0.72 : 0.86)); s.steady = 0; }
+    else if (fps > 54) { s.steady += 1; if (s.steady >= 3) { next = Math.min(1, s.scale * 1.1); s.steady = 0; } }
     else s.steady = 0;
     if (Math.abs(next - s.scale) > 0.01) { s.scale = next; setDpr(ceiling * next); }
   });

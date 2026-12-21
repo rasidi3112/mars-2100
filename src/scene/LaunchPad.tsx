@@ -1,441 +1,393 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { LAUNCH_STORY } from '../mission/launch';
-import { STACK, fairingRadius } from './LaunchVehicle';
+import type { LaunchSiteId } from '../mission/launchSites';
+import { MobileLauncher } from './LaunchTower';
+import { LAUNCH_LOOKS } from './launchLook';
+import { DECK_Y, FENCE_RADIUS, LIGHTNING, LIGHTNING_TOP, MOUND_FOOT, MOUND_TOP, MOUND_Y, PLATFORM, SPHERES, TRENCH_HALF, WATER_TOWER } from './launchLayout';
+import { Steelwork, cladding, galvanised, glazing, lamp, paint, paintWhite, rubber, scorched, steelDark, steelGrey } from './padKit';
 import type { Signal } from './Vehicles';
 
-// The launch pad, in metres. x is east, z is south, y is up; the rocket stands at the origin.
-//
-// The pad sits where NASA's Launch Complex 39B is, and its parts are the ones a crewed launch
-// uses there: a raised hardstand over a flame trench, a mobile launcher with a tower, a crew
-// access arm ending in a White Room, umbilical arms, three lightning towers, a water tower for
-// sound suppression and propellant spheres. Shapes and sizes are approximate, and the design is
-// a stand-in, not a model of the real structures.
+// The launch pad and what stands around it. The layout is in launchLayout.ts, the tower and the
+// access arm in LaunchTower.tsx; the lawns and roads belong to the ground shader (launchWorld.ts).
 
-export const DECK_Y = 26.3; // top of the launch platform: the rocket's base
-const MOUND_Y = 12;
-const TOWER_Z = -30;
-const TOWER_HALF = 6;
-const TOWER_HEIGHT = 108;
-export const ARM_Y = DECK_Y + STACK.hatchY - 1.05; // walkway floor, just below the hatch sill
-const ARM_HINGE: [number, number, number] = [2.6, ARM_Y, TOWER_Z + TOWER_HALF - 0.5];
-const ARM_LENGTH = 16.4;
+const concrete = paint({
+  color: [0.37, 0.355, 0.32], roughness: 0.93, grime: 0.55, panels: [7.5, 7.5],
+  // Soot along the trench, and paler tracks where the crawler has polished the slabs.
+  extra: `float soot = exp(-max(abs(vPad.x) - 10.0, 0.0) * 0.11) * exp(-max(abs(vPad.z) - 34.0, 0.0) * 0.022);
+    soot *= 0.35 + 0.9 * broad.g;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.052, 0.049, 0.045), clamp(soot, 0.0, 0.82));
+    float track = (1.0 - smoothstep(5.6, 6.8, abs(abs(vPad.x) - 20.5))) * step(8.0, vPad.z);
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.40, 0.37, 0.31) * (0.8 + 0.4 * fine.g), track * 0.65);`,
+});
+const trenchWall = paint({
+  color: [0.27, 0.255, 0.235], roughness: 0.95, grime: 0.8, streaks: 0.9, panels: [3.75, 3],
+  extra: 'float burnt = exp(-max(abs(vPad.z) - 12.0, 0.0) * 0.028); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.034, 0.031, 0.028), burnt * (0.62 + 0.5 * broad.r));',
+});
+const stone = paint({ color: [0.35, 0.305, 0.235], roughness: 1, grime: 0.9 });
 
-function box(w: number, h: number, d: number, x: number, y: number, z: number, rx = 0, ry = 0, rz = 0) {
-  const g = new THREE.BoxGeometry(w, h, d);
-  if (rx || ry || rz) g.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rx, ry, rz)));
-  g.translate(x, y, z);
-  return g;
+type P3 = [number, number, number];
+
+function useBuilt<T extends Record<string, THREE.BufferGeometry>>(make: () => T): T {
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const parts = useMemo(make, []);
+  useEffect(() => () => { for (const geometry of Object.values(parts)) geometry.dispose(); }, [parts]);
+  return parts;
 }
 
-function merged(parts: THREE.BufferGeometry[]) {
-  const out = mergeGeometries(parts, false);
-  parts.forEach((part) => part.dispose());
-  return out;
-}
+// ---------- hardstand ----------
 
-const steelGrey = new THREE.MeshStandardMaterial({ color: '#8f979e', roughness: 0.55, metalness: 0.55 });
-const steelDark = new THREE.MeshStandardMaterial({ color: '#4c5258', roughness: 0.6, metalness: 0.5 });
-const paintWhite = new THREE.MeshStandardMaterial({ color: '#eceae4', roughness: 0.6, metalness: 0.05 });
-const safetyRed = new THREE.MeshStandardMaterial({ color: '#b5402c', roughness: 0.6, metalness: 0.3 });
-const concrete = new THREE.MeshStandardMaterial({ color: '#a7a299', roughness: 0.95, metalness: 0 });
-const scorched = new THREE.MeshStandardMaterial({ color: '#34322f', roughness: 0.9, metalness: 0.05 });
-const gravel = new THREE.MeshStandardMaterial({ color: '#b3a88f', roughness: 1, metalness: 0 });
-const buildingMat = new THREE.MeshStandardMaterial({ color: '#cfccc4', roughness: 0.85, metalness: 0.05 });
-const doorMat = new THREE.MeshStandardMaterial({ color: '#3b4046', roughness: 0.6, metalness: 0.3 });
-const glass = new THREE.MeshStandardMaterial({ color: '#9fc0d6', roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false });
-
-// ---------- crew ----------
-
-const suitOrange = new THREE.MeshStandardMaterial({ color: '#e2661c', roughness: 0.78, metalness: 0 });
-const suitBlue = new THREE.MeshStandardMaterial({ color: '#1f3f73', roughness: 0.7, metalness: 0.05 });
-const suitWhite = new THREE.MeshStandardMaterial({ color: '#f0eee8', roughness: 0.7, metalness: 0 });
-const bootDark = new THREE.MeshStandardMaterial({ color: '#1c1e22', roughness: 0.7, metalness: 0.1 });
-const helmetWhite = new THREE.MeshStandardMaterial({ color: '#f4f2ec', roughness: 0.35, metalness: 0.1 });
-const visorDark = new THREE.MeshStandardMaterial({ color: '#10161d', roughness: 0.1, metalness: 0.8 });
-const skin = new THREE.MeshStandardMaterial({ color: '#c99a78', roughness: 0.8, metalness: 0 });
-
-interface FigurePose { stride: number; visible: boolean; x: number; z: number; heading: number; wave: number }
-
-// A person about 1.8 m tall, facing +z. Flight crew wear orange pressure suits with a white
-// helmet (visor open); the closeout crew wear white coveralls and a cap.
-function Figure({ pose, suit }: { pose: FigurePose; suit: 'flight' | 'closeout' }) {
-  const root = useRef<THREE.Group>(null);
-  const legs = useRef<(THREE.Group | null)[]>([]);
-  const knees = useRef<(THREE.Group | null)[]>([]);
-  const arms = useRef<(THREE.Group | null)[]>([]);
-  const body = suit === 'flight' ? suitOrange : suitWhite;
-  useFrame(() => {
-    const group = root.current;
-    if (!group) return;
-    group.visible = pose.visible;
-    if (!pose.visible) return;
-    const swing = Math.sin(pose.stride);
-    const moving = pose.stride !== 0;
-    group.position.set(pose.x, moving ? Math.abs(Math.cos(pose.stride)) * 0.035 : 0, pose.z);
-    group.rotation.y = pose.heading;
-    legs.current.forEach((leg, i) => { if (leg) leg.rotation.x = (i === 0 ? swing : -swing) * 0.48; });
-    knees.current.forEach((knee, i) => { if (knee) knee.rotation.x = Math.max(0, i === 0 ? -swing : swing) * 0.7; });
-    arms.current.forEach((arm, i) => {
-      if (!arm) return;
-      arm.rotation.x = (i === 0 ? -swing : swing) * 0.38;
-      arm.rotation.z = i === 0 ? -0.08 : 0.08;
-      if (i === 0 && pose.wave > 0) { arm.rotation.x = -2.6 + Math.sin(pose.wave * 7) * 0.25; arm.rotation.z = -0.35; }
-    });
-  });
-  return (
-    <group ref={root}>
-      {/* Legs: hip → knee → boot. */}
-      {[-0.11, 0.11].map((x, i) => (
-        <group key={x} ref={(node) => { legs.current[i] = node; }} position={[x, 0.92, 0]}>
-          <mesh position={[0, -0.22, 0]} material={body} castShadow><capsuleGeometry args={[0.085, 0.3, 3, 8]} /></mesh>
-          <group ref={(node) => { knees.current[i] = node; }} position={[0, -0.46, 0]}>
-            <mesh position={[0, -0.2, 0]} material={body} castShadow><capsuleGeometry args={[0.075, 0.28, 3, 8]} /></mesh>
-            <mesh position={[0, -0.41, 0.045]} material={bootDark} castShadow><boxGeometry args={[0.13, 0.11, 0.27]} /></mesh>
-          </group>
-        </group>
-      ))}
-      {/* Torso, with the harness of a pressure suit. */}
-      <mesh position={[0, 1.2, 0]} material={body} castShadow><capsuleGeometry args={[0.185, 0.3, 4, 10]} /></mesh>
-      <mesh position={[0, 0.96, 0]} material={body}><sphereGeometry args={[0.18, 10, 8]} /></mesh>
-      {suit === 'flight' && (
-        <>
-          <mesh position={[0, 1.24, 0.172]} material={suitBlue}><boxGeometry args={[0.2, 0.2, 0.05]} /></mesh>
-          <mesh position={[0, 1.02, 0]} material={suitBlue}><cylinderGeometry args={[0.192, 0.192, 0.05, 14]} /></mesh>
-          <mesh position={[0, 1.47, 0]} material={steelGrey}><cylinderGeometry args={[0.135, 0.15, 0.05, 16]} /></mesh>
-        </>
-      )}
-      {/* Arms: shoulder → glove. */}
-      {[-0.245, 0.245].map((x, i) => (
-        <group key={x} ref={(node) => { arms.current[i] = node; }} position={[x, 1.4, 0]}>
-          <mesh position={[0, -0.26, 0]} material={body} castShadow><capsuleGeometry args={[0.062, 0.42, 3, 8]} /></mesh>
-          <mesh position={[0, -0.55, 0]} material={suit === 'flight' ? suitBlue : skin}><sphereGeometry args={[0.062, 8, 6]} /></mesh>
-        </group>
-      ))}
-      {/* Head. */}
-      {suit === 'flight' ? (
-        <>
-          <mesh position={[0, 1.61, 0]} material={helmetWhite} castShadow><sphereGeometry args={[0.158, 18, 14]} /></mesh>
-          <mesh position={[0, 1.615, 0.068]} material={visorDark}><sphereGeometry args={[0.118, 14, 10]} /></mesh>
-        </>
-      ) : (
-        <>
-          <mesh position={[0, 1.6, 0]} material={skin} castShadow><sphereGeometry args={[0.115, 14, 10]} /></mesh>
-          <mesh position={[0, 1.67, -0.01]} material={suitWhite}><sphereGeometry args={[0.122, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} /></mesh>
-        </>
-      )}
-    </group>
-  );
-}
-
-const WALK_SPEED = 1.7; // metres per second, a brisk walk
-const WALK_GAP = 1.6;
-
-// Four flight crew walk the arm in single file and step into the White Room; two closeout crew
-// wait at its door. Positions are in the arm's own frame (the arm group turns when it retracts).
-function Crew({ story }: { story: Signal }) {
-  const flight = useMemo<FigurePose[]>(() => Array.from({ length: 4 }, () => ({ stride: 0, visible: true, x: 0, z: 0, heading: 0, wave: 0 })), []);
-  const closeout = useMemo<FigurePose[]>(() => [
-    { stride: 0, visible: true, x: -3.5, z: 14.9, heading: Math.PI * 0.62, wave: 0 },
-    { stride: 0, visible: true, x: -1.7, z: 15.3, heading: -Math.PI * 0.62, wave: 0 },
-  ], []);
-  useFrame(() => {
-    const s = story.current;
-    const boarding = s < LAUNCH_STORY.armRetract;
-    flight.forEach((pose, i) => {
-      // The leader reaches the door about 3.5 s in; each crew member follows WALK_GAP behind.
-      const z = 16.2 - (3.5 - s) * WALK_SPEED - i * WALK_GAP;
-      pose.visible = boarding && z < 17.6;
-      pose.x = -2.6 + (i % 2 === 0 ? 0.05 : -0.05);
-      pose.z = Math.max(1.2, z);
-      pose.stride = z < 1.2 ? 0 : (z / 1.44) * Math.PI * 2;
-      // The last one turns for a wave before stepping in.
-      pose.wave = i === 3 && z > 14.4 && z < 16.2 ? s : 0;
-      pose.heading = pose.wave > 0 ? Math.PI * 0.42 : 0;
-    });
-    closeout.forEach((pose) => { pose.visible = boarding; });
-  });
-  return (
-    <group>
-      {flight.map((pose, i) => <Figure key={i} pose={pose} suit="flight" />)}
-      {closeout.map((pose, i) => <Figure key={i} pose={pose} suit="closeout" />)}
-    </group>
-  );
-}
-
-// ---------- crew access arm ----------
-
-function useArmGeometry() {
-  return useMemo(() => {
-    const cx = -2.6;
-    const L = ARM_LENGTH;
-    const frame: THREE.BufferGeometry[] = [box(2.8, 0.22, L, cx, -0.11, L / 2)];
-    // Truss under the walkway, posts and a roof over it. The sides stay open behind glass.
-    for (const side of [-1.35, 1.35]) {
-      frame.push(box(0.2, 0.2, L, cx + side, -1.5, L / 2), box(0.12, 0.12, L, cx + side, 1.1, L / 2), box(0.16, 0.16, L, cx + side, 2.65, L / 2));
-      for (let z = 0; z <= L + 0.01; z += L / 8) frame.push(box(0.14, 4.3, 0.14, cx + side, 0.6, Math.min(z, L - 0.07)));
-      for (let i = 0; i < 8; i += 1) frame.push(box(0.1, 0.1, Math.hypot(L / 8, 1.4), cx + side, -0.8, (i + 0.5) * (L / 8), (i % 2 ? 1 : -1) * Math.atan2(1.4, L / 8)));
+// The octagon at height 0..MOUND_Y, cut in two by the flame trench along z.
+function buildHardstand() {
+  const top = new Steelwork();
+  const slope = new Steelwork();
+  const walls = new Steelwork();
+  const edge = new Steelwork();
+  const stones = new Steelwork();
+  const burnt = new Steelwork();
+  const flat = Math.cos(Math.PI / 8);
+  const half = Math.sin(Math.PI / 8);
+  const T = TRENCH_HALF;
+  for (const s of [1, -1]) {
+    const ring = (r: number, y: number): P3[] => ([[T, r * flat], [r * half, r * flat], [r * flat, r * half], [r * flat, -r * half], [r * half, -r * flat], [T, -r * flat]] as [number, number][]).map(([x, z]) => [x * s, y, z]);
+    const a = ring(MOUND_TOP, MOUND_Y);
+    const b = ring(MOUND_FOOT, 0);
+    const shoulder = ring(MOUND_TOP + 5, MOUND_Y - (5 * MOUND_Y) / (MOUND_FOOT - MOUND_TOP));
+    if (s > 0) top.face(...a); else top.face(...[...a].reverse());
+    for (let i = 0; i + 1 < a.length; i += 1) {
+      const strip = s > 0 ? [shoulder[i], shoulder[i + 1], a[i + 1], a[i]] : [shoulder[i + 1], shoulder[i], a[i], a[i + 1]];
+      const bank = s > 0 ? [b[i], b[i + 1], shoulder[i + 1], shoulder[i]] : [b[i + 1], b[i], shoulder[i], shoulder[i + 1]];
+      top.face(...strip);
+      slope.face(...bank);
     }
-    const roof = box(3.0, 0.1, L, cx, 2.75, L / 2);
-    return { frame: merged(frame), roof };
-  }, []);
-}
-
-function CrewAccessArm({ story }: { story: Signal }) {
-  const arm = useRef<THREE.Group>(null);
-  const geo = useArmGeometry();
-  useEffect(() => () => { geo.frame.dispose(); geo.roof.dispose(); }, [geo]);
-  useFrame(() => {
-    if (!arm.current) return;
-    // Retracts at T−8 minutes: it swings away from the capsule toward the east.
-    const k = THREE.MathUtils.smootherstep(story.current, LAUNCH_STORY.armRetract + 0.3, LAUNCH_STORY.countdown - 0.2);
-    arm.current.rotation.y = k * 1.25;
-  });
-  const roomZ = ARM_LENGTH + 2.1;
-  const reach = -(ARM_HINGE[2] + ARM_LENGTH + 4.2) - fairingRadius(STACK.hatchY);
-  return (
-    <group ref={arm} position={ARM_HINGE}>
-      <mesh geometry={geo.frame} material={steelGrey} castShadow />
-      <mesh geometry={geo.roof} material={paintWhite} castShadow />
-      {[-1.36, 1.36].map((side) => (
-        <mesh key={side} position={[-2.6 + side, 1.25, ARM_LENGTH / 2]} material={glass}><boxGeometry args={[0.03, 2.7, ARM_LENGTH - 0.3]} /></mesh>
-      ))}
-      {/* White Room: the last stop before the hatch. Open toward the arm, sealed toward the capsule. */}
-      <group position={[-2.6, 0, roomZ]}>
-        <mesh position={[0, -0.11, 0]} material={paintWhite} castShadow><boxGeometry args={[4.4, 0.22, 4.2]} /></mesh>
-        <mesh position={[0, 3.2, 0]} material={paintWhite} castShadow><boxGeometry args={[4.4, 0.16, 4.2]} /></mesh>
-        {[-2.14, 2.14].map((x) => <mesh key={x} position={[x, 1.55, 0]} material={paintWhite} castShadow><boxGeometry args={[0.12, 3.2, 4.2]} /></mesh>)}
-        {[-1.55, 1.55].map((x) => <mesh key={x} position={[x, 1.55, -2.04]} material={paintWhite}><boxGeometry args={[1.3, 3.2, 0.12]} /></mesh>)}
-        <mesh position={[0, 2.75, -2.04]} material={paintWhite}><boxGeometry args={[1.8, 0.8, 0.12]} /></mesh>
-        <mesh position={[0, 1.55, 2.04]} material={paintWhite}><boxGeometry args={[4.4, 3.2, 0.12]} /></mesh>
-        {/* Soft seal bridging the gap to the hatch. */}
-        <mesh position={[0, 1.2, 2.1 + reach / 2]} material={steelDark}><boxGeometry args={[1.7, 2.0, Math.max(0.2, reach)]} /></mesh>
-        <mesh position={[0, -1.6, 0]} material={steelGrey}><boxGeometry args={[0.3, 2.8, 3.6]} /></mesh>
-      </group>
-      <Crew story={story} />
-    </group>
-  );
-}
-
-// ---------- mobile launcher ----------
-
-function useLauncherGeometry() {
-  return useMemo(() => {
-    const h = TOWER_HALF;
-    const levels = 18;
-    const step = TOWER_HEIGHT / levels;
-    const lattice: THREE.BufferGeometry[] = [];
-    for (const [x, z] of [[-h, -h], [h, -h], [-h, h], [h, h]]) lattice.push(box(0.9, TOWER_HEIGHT, 0.9, x, TOWER_HEIGHT / 2, z));
-    const diagonal = Math.hypot(2 * h, step);
-    const slope = Math.atan2(step, 2 * h);
-    for (let i = 0; i <= levels; i += 1) {
-      const y = i * step;
-      lattice.push(box(2 * h, 0.4, 0.4, 0, y, -h), box(2 * h, 0.4, 0.4, 0, y, h), box(0.4, 0.4, 2 * h, -h, y, 0), box(0.4, 0.4, 2 * h, h, y, 0));
-      if (i === levels) continue;
-      const flip = i % 2 ? 1 : -1;
-      lattice.push(
-        box(diagonal, 0.26, 0.26, 0, y + step / 2, -h, 0, 0, flip * slope), box(diagonal, 0.26, 0.26, 0, y + step / 2, h, 0, 0, -flip * slope),
-        box(0.26, 0.26, diagonal, -h, y + step / 2, 0, flip * slope), box(0.26, 0.26, diagonal, h, y + step / 2, 0, -flip * slope),
-      );
+    // Trench walls down to the floor, with a kerb and a rail along the edge.
+    const zTop = MOUND_TOP * flat;
+    const zFoot = MOUND_FOOT * flat;
+    const x = T * s;
+    const wall: P3[] = [[x, 0.3, zFoot], [x, 0.3, -zFoot], [x, MOUND_Y, -zTop], [x, MOUND_Y, zTop]];
+    walls.face(...(s > 0 ? wall : [...wall].reverse()));
+    edge.block(Math.min(x, x + s * 1.3), Math.max(x, x + s * 1.3), MOUND_Y, MOUND_Y + 0.45, -zTop, PLATFORM.back - 3).block(Math.min(x, x + s * 1.3), Math.max(x, x + s * 1.3), MOUND_Y, MOUND_Y + 0.45, PLATFORM.front + 3, zTop);
+    // Two tracks of river stone lead the crawler up from the south.
+    const [x0, x1] = [14.2, 26.8].map((v) => v * s);
+    const lift = 0.14;
+    const track: P3[] = [[x0, 0.12, 262], [x1, 0.12, 262], [x1, MOUND_Y + lift, zTop - 2], [x0, MOUND_Y + lift, zTop - 2]];
+    stones.face(...(s > 0 ? track : [...track].reverse()));
+    for (const e of [x0, x1]) {
+      const out = Math.sign(e - (x0 + x1) / 2);
+      const side: P3[] = [[e, -2, 262], [e, -2, zTop - 2], [e, MOUND_Y + lift, zTop - 2], [e, 0.12, 262]];
+      stones.face(...(out > 0 ? side : [...side].reverse()));
     }
-    const floors: THREE.BufferGeometry[] = [];
-    for (let i = 1; i <= levels; i += 1) floors.push(box(2 * h - 0.6, 0.14, 2 * h - 0.6, 0, i * step, 0));
-    floors.push(box(4.2, TOWER_HEIGHT, 4.2, 1.6, TOWER_HEIGHT / 2, -1.4)); // elevator shaft
-    return { lattice: merged(lattice), floors: merged(floors) };
-  }, []);
+  }
+  const zFoot = MOUND_FOOT * flat;
+  walls.face([-T, 0.3, zFoot + 24], [T, 0.3, zFoot + 24], [T, 0.3, -zFoot - 24], [-T, 0.3, -zFoot - 24]);
+  // The deflector under the rocket turns the exhaust toward both ends of the trench.
+  const ridge = 9.4;
+  const foot = 21;
+  const curve: [number, number][] = [];
+  for (let i = 0; i <= 8; i += 1) { const t = i / 8; curve.push([t * foot, 0.35 + ridge * (1 - t) ** 2.1]); }
+  for (let i = 0; i < 8; i += 1) {
+    const [z0, y0] = curve[i];
+    const [z1, y1] = curve[i + 1];
+    burnt.face([-T + 0.1, y1, z1], [T - 0.1, y1, z1], [T - 0.1, y0, z0], [-T + 0.1, y0, z0]).face([T - 0.1, y1, -z1], [-T + 0.1, y1, -z1], [-T + 0.1, y0, -z0], [T - 0.1, y0, -z0]);
+  }
+  return { top: top.build(), slope: slope.build(), walls: walls.build(), edge: edge.build(), stones: stones.build(), burnt: burnt.build() };
 }
 
-// Umbilical arms: they feed propellant, power and air to the rocket and swing clear at liftoff.
-const UMBILICALS: { y: number; reach: number; size: number }[] = [
-  { y: 30, reach: 4.3, size: 1.5 }, { y: 50, reach: 4.3, size: 1.2 }, { y: 62.5, reach: 4.3, size: 1.5 }, { y: 75, reach: 2.7, size: 1.2 }, { y: 81.5, reach: 3.5, size: 1.0 },
-];
-
-function MobileLauncher({ story }: { story: Signal }) {
-  const geo = useLauncherGeometry();
-  const arms = useRef<(THREE.Group | null)[]>([]);
-  useEffect(() => () => { geo.lattice.dispose(); geo.floors.dispose(); }, [geo]);
-  useFrame(() => {
-    const k = THREE.MathUtils.smoothstep(story.current, LAUNCH_STORY.liftoff - 0.15, LAUNCH_STORY.liftoff + 1.1);
-    arms.current.forEach((group, i) => { if (group) group.rotation.y = (i % 2 ? 1 : -1) * k * 1.15; });
-  });
-  const face = TOWER_Z + TOWER_HALF;
+function Hardstand({ siteId }: { siteId: LaunchSiteId }) {
+  const g = useBuilt(buildHardstand);
+  const look = LAUNCH_LOOKS[siteId];
+  const grass = useMemo(() => paint({
+    color: look.lawn, roughness: 1, grime: 1.3,
+    // Worn patches of this site's soil, and the darker foot of the slope.
+    extra: `float bare = smoothstep(0.55, 0.8, broad.r * 0.55 + fine.g * 0.45);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${look.soil.map((v) => (v * 0.9).toFixed(4)).join(', ')}) * (0.7 + 0.6 * fine.r), bare * 0.55);`,
+  }), [look]);
+  useEffect(() => () => grass.dispose(), [grass]);
   return (
     <group>
-      {/* Platform on its mount pedestals, over the flame trench. */}
-      <mesh position={[0, DECK_Y - 3.8, -13]} material={steelGrey} castShadow receiveShadow><boxGeometry args={[50, 7.6, 58]} /></mesh>
-      <mesh position={[0, DECK_Y + 0.03, 0]} rotation={[-Math.PI / 2, 0, 0]} material={scorched}><circleGeometry args={[9.5, 32]} /></mesh>
-      {[[-21, -38], [21, -38], [-21, -13], [21, -13], [-21, 12], [21, 12]].map(([x, z]) => (
-        <mesh key={`${x}:${z}`} position={[x, MOUND_Y + 3.35, z]} material={steelDark} castShadow><boxGeometry args={[4, 6.7, 4]} /></mesh>
-      ))}
-      {/* Tail service masts beside the engine section. */}
-      {[-8.5, 8.5].map((x) => (
-        <mesh key={x} position={[x, DECK_Y + 4.5, -8]} material={steelGrey} castShadow><boxGeometry args={[3, 9, 3.4]} /></mesh>
-      ))}
-      <group position={[0, DECK_Y, TOWER_Z]}>
-        <mesh geometry={geo.lattice} material={steelGrey} castShadow />
-        <mesh geometry={geo.floors} material={steelDark} />
-        <mesh position={[0, TOWER_HEIGHT + 4, 0]} material={safetyRed}><boxGeometry args={[5, 8, 5]} /></mesh>
-        <mesh position={[0, TOWER_HEIGHT + 13, 0]} material={steelGrey}><cylinderGeometry args={[0.12, 0.3, 10, 6]} /></mesh>
-      </group>
-      {UMBILICALS.map((arm, i) => {
-        const length = -face - arm.reach;
-        return (
-          <group key={arm.y} ref={(node) => { arms.current[i] = node; }} position={[i % 2 ? 3.4 : -3.4, DECK_Y + arm.y, face]}>
-            <mesh position={[i % 2 ? -3.4 : 3.4, 0, length / 2]} material={steelGrey} castShadow><boxGeometry args={[arm.size * 1.5, arm.size, length]} /></mesh>
-            <mesh position={[i % 2 ? -3.4 : 3.4, 0, length - 0.5]} material={steelDark}><boxGeometry args={[arm.size * 2.1, arm.size * 1.5, 1]} /></mesh>
-          </group>
-        );
-      })}
-      <CrewAccessArm story={story} />
+      <mesh geometry={g.top} material={concrete} receiveShadow />
+      <mesh geometry={g.slope} material={grass} receiveShadow />
+      <mesh geometry={g.walls} material={trenchWall} receiveShadow />
+      <mesh geometry={g.edge} material={concrete} castShadow receiveShadow />
+      <mesh geometry={g.stones} material={stone} receiveShadow />
+      <mesh geometry={g.burnt} material={scorched} receiveShadow />
     </group>
   );
 }
 
-// ---------- pad surface ----------
+// ---------- pipes, tanks, masts, buildings ----------
 
-function createConcreteTexture() {
-  const size = 512;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  ctx.fillStyle = '#aaa59c';
-  ctx.fillRect(0, 0, size, size);
-  let seed = 4711;
-  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-  for (let i = 0; i < 5200; i += 1) {
-    const shade = 140 + Math.floor(rand() * 60);
-    ctx.fillStyle = `rgba(${shade},${shade - 4},${shade - 12},0.2)`;
-    ctx.fillRect(rand() * size, rand() * size, 2 + rand() * 12, 1 + rand() * 5);
-  }
-  ctx.strokeStyle = 'rgba(70,68,64,0.35)';
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= size; i += 32) {
-    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, size); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(size, i); ctx.stroke();
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-  texture.repeat.set(5, 5);
-  texture.anisotropy = 8;
-  return texture;
-}
+function buildSite(view: number) {
+  const pale = new Steelwork();
+  const grey = new Steelwork();
+  const thin = new Steelwork();
+  const dark = new Steelwork();
+  const walls = new Steelwork();
+  const windows = new Steelwork();
+  const lights = new Steelwork();
+  const slopeY = (r: number) => THREE.MathUtils.clamp(((MOUND_FOOT - r) / (MOUND_FOOT - MOUND_TOP)) * MOUND_Y, 0, MOUND_Y);
 
-function PadSurface() {
-  const texture = useMemo(() => createConcreteTexture(), []);
-  const surface = useMemo(() => new THREE.MeshStandardMaterial({ color: '#ffffff', map: texture ?? undefined, roughness: 0.95, metalness: 0 }), [texture]);
-  useEffect(() => () => { texture?.dispose(); surface.dispose(); }, [texture, surface]);
-  return (
-    <group>
-      {/* Raised hardstand. */}
-      <mesh position={[0, MOUND_Y / 2, 0]} rotation={[0, Math.PI / 8, 0]} material={surface} receiveShadow>
-        <cylinderGeometry args={[92, 178, MOUND_Y, 8]} />
-      </mesh>
-      {/* Flame trench, running north–south under the platform, and its deflector. */}
-      <mesh position={[0, MOUND_Y + 0.04, 0]} material={scorched} receiveShadow><boxGeometry args={[18, 0.08, 172]} /></mesh>
-      {[-10.2, 10.2].map((x) => <mesh key={x} position={[x, MOUND_Y + 0.9, 0]} material={concrete} castShadow><boxGeometry args={[2.4, 1.8, 172]} /></mesh>)}
-      <mesh position={[0, MOUND_Y + 3.2, 0]} rotation={[0, 0, Math.PI / 4]} material={steelDark}><boxGeometry args={[7, 7, 17]} /></mesh>
-      {/* Crawlerway ramp from the south. */}
-      <mesh position={[0, MOUND_Y / 2 - 0.2, 186]} rotation={[Math.atan2(MOUND_Y, 200), 0, 0]} material={gravel} receiveShadow><boxGeometry args={[42, 0.6, 201]} /></mesh>
-    </group>
-  );
-}
-
-// ---------- the rest of the site ----------
-
-const LIGHTNING: [number, number][] = [[165, -110], [-190, -70], [150, 150]];
-
-function useLightningGeometry() {
-  return useMemo(() => {
-    const mast: THREE.BufferGeometry[] = [];
+  // Lightning towers: lattice masts that carry the wires over the pad.
+  for (const [cx, cz] of LIGHTNING) {
     const height = 150;
-    const legs: [number, number][] = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
-    const sections = 10;
+    const sections = 15;
+    const width = (i: number) => 8.6 - (7.2 * i) / sections;
     for (let i = 0; i < sections; i += 1) {
       const y0 = (i / sections) * height;
       const y1 = ((i + 1) / sections) * height;
-      const w0 = 9 - (7.4 * i) / sections;
-      const w1 = 9 - (7.4 * (i + 1)) / sections;
-      for (const [sx, sz] of legs) {
-        const lean = Math.atan2(w0 - w1, y1 - y0);
-        mast.push(box(0.5, y1 - y0 + 0.3, 0.5, (sx * (w0 + w1)) / 2, (y0 + y1) / 2, (sz * (w0 + w1)) / 2, sz * lean, 0, -sx * lean));
+      const w0 = width(i);
+      const w1 = width(i + 1);
+      const leg = 0.52 - i * 0.02;
+      const c0: P3[] = [[cx - w0, y0, cz - w0], [cx + w0, y0, cz - w0], [cx + w0, y0, cz + w0], [cx - w0, y0, cz + w0]];
+      const c1: P3[] = [[cx - w1, y1, cz - w1], [cx + w1, y1, cz - w1], [cx + w1, y1, cz + w1], [cx - w1, y1, cz + w1]];
+      for (let k = 0; k < 4; k += 1) {
+        const n = (k + 1) % 4;
+        grey.beam(c0[k], c1[k], leg).beam(c1[k], c1[n], leg * 0.55);
+        grey.beam(c0[k], c1[n], leg * 0.42).beam(c0[n], c1[k], leg * 0.42);
       }
-      mast.push(box(2 * w1, 0.3, 0.3, 0, y1, -w1), box(2 * w1, 0.3, 0.3, 0, y1, w1), box(0.3, 0.3, 2 * w1, -w1, y1, 0), box(0.3, 0.3, 2 * w1, w1, y1, 0));
-      const d = Math.hypot(w0 + w1, y1 - y0);
-      const a = Math.atan2(y1 - y0, w0 + w1);
-      mast.push(box(d, 0.2, 0.2, 0, (y0 + y1) / 2, -(w0 + w1) / 2, 0, 0, i % 2 ? a : -a), box(0.2, 0.2, d, (w0 + w1) / 2, (y0 + y1) / 2, 0, i % 2 ? a : -a));
     }
-    // Catenary wires between the mast tops and down to the ground.
-    const wires: number[] = [];
-    const top = 181;
-    const sag = (a: THREE.Vector3, b: THREE.Vector3, drop: number) => {
-      const steps = 14;
-      for (let i = 0; i < steps; i += 1) {
-        for (const t of [i / steps, (i + 1) / steps]) {
-          const p = a.clone().lerp(b, t);
-          p.y -= Math.sin(t * Math.PI) * drop;
-          wires.push(p.x, p.y, p.z);
-        }
-      }
-    };
-    LIGHTNING.forEach(([x, z], i) => {
-      const [nx, nz] = LIGHTNING[(i + 1) % LIGHTNING.length];
-      sag(new THREE.Vector3(x, top, z), new THREE.Vector3(nx, top, nz), 16);
-      const out = new THREE.Vector3(x, 0, z).normalize().multiplyScalar(170);
-      sag(new THREE.Vector3(x, top, z), new THREE.Vector3(x + out.x, 0, z + out.z), 6);
-    });
-    const wireGeometry = new THREE.BufferGeometry();
-    wireGeometry.setAttribute('position', new THREE.Float32BufferAttribute(wires, 3));
-    return { mast: merged(mast), wires: wireGeometry };
-  }, []);
+    pale.pipe([[cx, height, cz], [cx, LIGHTNING_TOP - 1, cz]], 0.62, 12, true);
+    grey.box(3.4, 0.3, 3.4, cx, height, cz);
+    lights.box(0.7, 0.7, 0.7, cx + 1.6, height + 0.6, cz);
+    dark.block(cx - 10.6, cx - 6.8, 0, 1.1, cz - 10.6, cz - 6.8).block(cx + 6.8, cx + 10.6, 0, 1.1, cz - 10.6, cz - 6.8).block(cx - 10.6, cx - 6.8, 0, 1.1, cz + 6.8, cz + 10.6).block(cx + 6.8, cx + 10.6, 0, 1.1, cz + 6.8, cz + 10.6);
+  }
+
+  // Water tower: its water floods the pad at ignition to damp the sound. The mains run to the deck.
+  {
+    const [x, z] = WATER_TOWER;
+    const profile: [number, number][] = [[5.6, 0], [4.1, 3], [3.2, 8], [2.7, 20], [2.7, 62], [3.6, 68], [7.4, 73], [11.6, 77.4], [13, 81], [12.6, 84.4], [9.6, 87.6], [5, 89.4], [0.01, 90]];
+    pale.add(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), 40), x, 0, z);
+    thin.pipe([[x + 2.9, 2, z + 0.4], [x + 2.9, 66, z + 0.4]], 0.09, 6).pipe([[x + 2.9, 2, z - 0.4], [x + 2.9, 66, z - 0.4]], 0.09, 6);
+    lights.box(0.6, 0.6, 0.6, x, 90.4, z);
+    for (const dx of [-1.5, 1.5]) {
+      const path: P3[] = [[x - 5, 1.5, z + dx * 1.3 + 3], [104, 1.5, -118 + dx * 1.4]];
+      for (let i = 0; i <= 6; i += 1) { const t = i / 6; const px = THREE.MathUtils.lerp(100, 33, t) + dx * 0.4; const pz = THREE.MathUtils.lerp(-110, -30, t) + dx * 1.2; path.push([px, slopeY(Math.hypot(px, pz) * 1.03) + 1.5, pz]); }
+      path.push([29.5, MOUND_Y + 1.5, -26 + dx], [27.6, MOUND_Y + 3, -25 + dx], [27, DECK_Y - 3, -25 + dx], [24.6, DECK_Y - 2.4, -25 + dx]);
+      grey.pipe(path, 0.95, 14);
+      for (let i = 2; i < path.length - 4; i += 1) { const [px, py, pz] = path[i]; dark.block(px - 1.2, px + 1.2, py - 3.4, py - 0.6, pz - 0.4, pz + 0.4); }
+    }
+  }
+
+  // Liquid hydrogen and liquid oxygen spheres on their legs, and the lines to the pad.
+  for (const [x, z] of SPHERES) {
+    const side = Math.sign(x);
+    pale.add(new THREE.SphereGeometry(12.5, 40, 26), x, 16.4, z);
+    for (let i = 0; i < 12; i += 1) {
+      const a = (i / 12) * Math.PI * 2;
+      const n = ((i + 1) / 12) * Math.PI * 2;
+      const p = (t: number, r: number, y: number): P3 => [x + Math.cos(t) * r, y, z + Math.sin(t) * r];
+      grey.pipe([p(a, 11.4, 0), p(a, 11.4, 15)], 0.42, 10);
+      grey.beam(p(a, 11.4, 1.2), p(n, 11.4, 10.4), 0.16).beam(p(n, 11.4, 1.2), p(a, 11.4, 10.4), 0.16).beam(p(a, 11.4, 10.6), p(n, 11.4, 10.6), 0.26);
+    }
+    // Platform on the top, reached by a stair that winds round the tank.
+    grey.add(new THREE.CylinderGeometry(3.4, 3.4, 0.2, 20), x, 29.3, z);
+    const ring: P3[] = [];
+    for (let i = 0; i <= 16; i += 1) { const a = (i / 16) * Math.PI * 2; ring.push([x + Math.cos(a) * 3.3, 29.4, z + Math.sin(a) * 3.3]); }
+    thin.rail(ring, 1.1, 2, 0.08);
+    const steps: P3[] = [];
+    for (let i = 0; i <= 22; i += 1) { const t = i / 22; const y = 1 + t * 28.2; const r = Math.sqrt(Math.max(0, 12.9 ** 2 - Math.max(0, y - 16.4) ** 2)) + 0.7; const a = 0.4 + t * 3.6; steps.push([x + Math.cos(a) * r, y, z + Math.sin(a) * r]); }
+    for (let i = 1; i < steps.length; i += 1) grey.beam(steps[i - 1], steps[i], 1.1, 0.14);
+    thin.rail(steps, 1.1, 3, 0.07);
+    const route: P3[] = [[x - side * 8, 2.6, z + 13], [x - side * 30, 2.6, z + 40], [side * 168, 2.6, -118]];
+    for (let i = 0; i <= 5; i += 1) { const t = i / 5; const px = side * THREE.MathUtils.lerp(150, 34, t); const pz = THREE.MathUtils.lerp(-104, -36, t); route.push([px, slopeY(Math.hypot(px, pz) * 1.03) + 2.6, pz]); }
+    route.push([side * 28, MOUND_Y + 2.6, -34], [side * 26.4, MOUND_Y + 3.4, -34], [side * 26.2, DECK_Y - 1.6, -34]);
+    for (const [dy, r] of [[0, 0.34], [0.75, 0.2], [-0.5, 0.15]] as const) pale.pipe(route.map(([px, py, pz]) => [px, py + dy, pz + dy * 0.8]), r, 8);
+    for (let i = 1; i < 7; i += 1) for (const t of [0, 0.33, 0.66]) {
+      const [ax, ay, az] = route[i];
+      const [bx, by, bz] = route[i + 1];
+      const p: P3 = [ax + (bx - ax) * t, ay + (by - ay) * t, az + (bz - az) * t];
+      dark.block(p[0] - 0.15, p[0] + 0.15, p[1] - 4, p[1] - 0.7, p[2] - 0.15, p[2] + 0.15).box(0.3, 0.22, 2.4, p[0], p[1] - 0.72, p[2]);
+    }
+    // Tanker dock and a vaporiser beside the tank.
+    walls.block(x - side * 26 - 4, x - side * 26 + 4, 0, 4.2, z - 12, z - 2);
+    for (let i = 0; i < 9; i += 1) thin.block(x + side * (4 + i * 1.2) - 0.25, x + side * (4 + i * 1.2) + 0.25, 0.4, 5.2, z + 18, z + 23);
+  }
+
+  // Flood lights on tall poles around the hardstand.
+  for (let i = 0; i < 10; i += 1) {
+    const a = ((i + 0.5) / 10) * Math.PI * 2;
+    const x = Math.cos(a) * 208;
+    const z = Math.sin(a) * 208;
+    // None over the crawlerway, and none in front of the lift-off camera.
+    if (Math.abs(x) < 36 && z > 0) continue;
+    if (Math.abs(Math.atan2(Math.sin(a - view), Math.cos(a - view))) < 0.24) continue;
+    grey.pipe([[x, 0, z], [x, 31, z]], 0.34, 8);
+    const across: P3 = [-Math.sin(a), 0, Math.cos(a)];
+    grey.beam([x - across[0] * 3, 31, z - across[2] * 3], [x + across[0] * 3, 31, z + across[2] * 3], 0.3).beam([x - across[0] * 3, 29.4, z - across[2] * 3], [x + across[0] * 3, 29.4, z + across[2] * 3], 0.3);
+    for (const y of [29.4, 31]) for (const k of [-2.3, -0.75, 0.75, 2.3]) {
+      const px = x + across[0] * k;
+      const pz = z + across[2] * k;
+      dark.box(1.1, 0.9, 1.1, px, y, pz);
+      lights.box(0.75, 0.62, 0.75, px - Math.cos(a) * 0.3, y - 0.06, pz - Math.sin(a) * 0.3);
+    }
+  }
+
+  // Support buildings in the two yards, with doors, windows and plant on the roofs.
+  const building = (x: number, z: number, w: number, d: number, h: number, storeys: number, doors: number) => {
+    walls.block(x - w / 2, x + w / 2, 0, h, z - d / 2, z + d / 2);
+    grey.block(x - w / 2 - 0.35, x + w / 2 + 0.35, h, h + 0.5, z - d / 2 - 0.35, z + d / 2 + 0.35);
+    for (let s = 0; s < storeys; s += 1) for (const e of [-1, 1]) for (let px = x - w / 2 + 2; px < x + w / 2 - 2; px += 3.2) {
+      if (s === 0 && Math.abs(px - x) < doors * 3) continue;
+      const y = 1.3 + s * 3.7;
+      windows.block(px, px + 2.1, y, y + 1.5, e > 0 ? z + d / 2 : z - d / 2 - 0.06, e > 0 ? z + d / 2 + 0.06 : z - d / 2);
+    }
+    for (let i = 0; i < doors; i += 1) { const px = x + (i - (doors - 1) / 2) * 5.4; for (const e of [-1, 1]) dark.block(px - 2.1, px + 2.1, 0, Math.min(4.6, h - 1), e > 0 ? z + d / 2 : z - d / 2 - 0.1, e > 0 ? z + d / 2 + 0.1 : z - d / 2); }
+    for (let i = 0; i < Math.round(w / 9); i += 1) { const px = x - w / 2 + 5 + i * 8; pale.block(px - 1.6, px + 1.6, h + 0.5, h + 2.1, z - 1.6, z + 1.6); dark.block(px - 1.1, px + 1.1, h + 2.1, h + 2.2, z - 1.1, z + 1.1); }
+  };
+  building(-306, 158, 46, 18, 11.4, 3, 1);
+  building(-277, 183, 24, 12, 5.4, 1, 3);
+  building(-334, 184, 14, 12, 4.4, 1, 1);
+  building(238, 84, 32, 18, 9.2, 2, 2);
+  building(268, 100, 16, 10, 4.6, 1, 1);
+  building(-236, 150, 12, 9, 4.2, 1, 1);
+  for (let i = 0; i < 4; i += 1) pale.add(new THREE.CapsuleGeometry(1.5, 7.5, 6, 16), 262 + i * 4.4, 2.3, 72, new THREE.Matrix4().makeRotationX(Math.PI / 2));
+  thin.pipe([[-290, 12, 158], [-290, 27, 158]], 0.16, 6);
+  pale.add(new THREE.SphereGeometry(2.4, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.62), -300, 13.2, 156).add(new THREE.SphereGeometry(1.7, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.62), -314, 12.8, 160);
+
+  // Bunkers and cabinets on the hardstand itself.
+  walls.block(56, 68, MOUND_Y, MOUND_Y + 4.2, -34, -20).block(-70, -58, MOUND_Y, MOUND_Y + 3.8, -30, -16).block(-52, -44, MOUND_Y, MOUND_Y + 3, 40, 50);
+  dark.block(57.4, 60, MOUND_Y, MOUND_Y + 2.6, -20, -19.9).block(-66, -63.6, MOUND_Y, MOUND_Y + 2.6, -16, -15.9).block(40, 46, MOUND_Y, MOUND_Y + 2.2, 46, 49);
+  thin.rail([[TRENCH_HALF + 0.7, MOUND_Y + 0.45, PLATFORM.front + 4], [TRENCH_HALF + 0.7, MOUND_Y + 0.45, 84]], 1.1, 3, 0.07).rail([[-TRENCH_HALF - 0.7, MOUND_Y + 0.45, PLATFORM.front + 4], [-TRENCH_HALF - 0.7, MOUND_Y + 0.45, 84]], 1.1, 3, 0.07);
+  thin.rail([[TRENCH_HALF + 0.7, MOUND_Y + 0.45, -84], [TRENCH_HALF + 0.7, MOUND_Y + 0.45, PLATFORM.back - 4]], 1.1, 3, 0.07).rail([[-TRENCH_HALF - 0.7, MOUND_Y + 0.45, -84], [-TRENCH_HALF - 0.7, MOUND_Y + 0.45, PLATFORM.back - 4]], 1.1, 3, 0.07);
+  return { pale: pale.build(), grey: grey.build(), thin: thin.build(), dark: dark.build(), walls: walls.build(), windows: windows.build(), lights: lights.build() };
 }
 
-function SiteStructures() {
-  const lightning = useLightningGeometry();
-  useEffect(() => () => { lightning.mast.dispose(); lightning.wires.dispose(); }, [lightning]);
+function buildWires() {
+  const points: number[] = [];
+  const sag = (a: THREE.Vector3, b: THREE.Vector3, drop: number) => {
+    const steps = 18;
+    for (let i = 0; i < steps; i += 1) for (const t of [i / steps, (i + 1) / steps]) { const p = a.clone().lerp(b, t); points.push(p.x, p.y - Math.sin(t * Math.PI) * drop, p.z); }
+  };
+  LIGHTNING.forEach(([x, z], i) => {
+    const [nx, nz] = LIGHTNING[(i + 1) % LIGHTNING.length];
+    sag(new THREE.Vector3(x, LIGHTNING_TOP, z), new THREE.Vector3(nx, LIGHTNING_TOP, nz), 16);
+    const out = new THREE.Vector3(x, 0, z).normalize().multiplyScalar(170);
+    sag(new THREE.Vector3(x, LIGHTNING_TOP, z), new THREE.Vector3(x + out.x, 0, z + out.z), 6);
+  });
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3));
+  return { wires: geometry };
+}
+
+// ---------- fence and vehicles ----------
+
+const vanWhite = paint({ color: [0.78, 0.78, 0.76], roughness: 0.32, grime: 0.12 });
+const CAR_COLOURS = ['#e8e8e4', '#c9ccd0', '#2b2f36', '#7d1d18', '#27436b', '#8d8f8c', '#d8d4c8'];
+
+function Vehicles() {
+  const cars = useRef<THREE.InstancedMesh>(null);
+  const cabins = useRef<THREE.InstancedMesh>(null);
+  const spots = useMemo(() => {
+    const list: { x: number; z: number; turn: number; size: number }[] = [];
+    for (let row = 0; row < 3; row += 1) for (let i = 0; i < 17; i += 1) if ((i * 7 + row * 5) % 11 < 8) list.push({ x: -346 + i * 4.6, z: 73 + row * 19, turn: 0, size: 1 });
+    // Trucks and service cars along the ring road and in the yards.
+    for (const a of [0.35, 0.62, 2.2, 2.9, 3.6, 5.6]) list.push({ x: Math.cos(a) * 304, z: Math.sin(a) * 304, turn: -a, size: 1.35 });
+    for (const [x, z, turn] of [[222, 70, 0.3], [226, 66, 0.3], [-262, 140, 1.5], [-268, 140, 1.5], [262, -218, 0.8]]) list.push({ x, z, turn, size: 1.5 });
+    return list;
+  }, []);
+  useEffect(() => {
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0);
+    const tint = new THREE.Color();
+    spots.forEach(({ x, z, turn, size }, i) => {
+      q.setFromAxisAngle(up, turn);
+      cars.current?.setMatrixAt(i, m.compose(new THREE.Vector3(x, 0.72 * size, z), q, new THREE.Vector3(1.8 * size, 0.78 * size, 4.4 * size)));
+      cabins.current?.setMatrixAt(i, m.compose(new THREE.Vector3(x, 1.34 * size, z), q, new THREE.Vector3(1.6 * size, 0.6 * size, 2.3 * size)));
+      tint.set(size > 1 ? '#e4e3dc' : CAR_COLOURS[i % CAR_COLOURS.length]);
+      cars.current?.setColorAt(i, tint);
+    });
+    for (const mesh of [cars.current, cabins.current]) if (mesh) { mesh.instanceMatrix.needsUpdate = true; if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true; mesh.computeBoundingSphere(); }
+  }, [spots]);
+  // The crew's van waits at the foot of the tower.
+  const van = useBuilt(() => {
+    const body = new Steelwork();
+    const dark = new Steelwork();
+    const wheels = new Steelwork();
+    for (const [x, z] of [[36, -8], [36, 1.5]]) {
+      const y = MOUND_Y;
+      body.block(x - 1.15, x + 1.15, y + 0.5, y + 1.35, z - 3.4, z + 3.4).block(x - 1.1, x + 1.1, y + 1.95, y + 2.75, z - 3.2, z + 2.3);
+      dark.block(x - 1.12, x + 1.12, y + 1.35, y + 1.95, z - 3.25, z + 2.7);
+      for (const dx of [-1.05, 1.05]) for (const dz of [-2.2, 2.1]) wheels.add(new THREE.CylinderGeometry(0.42, 0.42, 0.3, 14), x + dx, y + 0.42, z + dz, new THREE.Matrix4().makeRotationZ(Math.PI / 2));
+    }
+    return { body: body.build(), dark: dark.build(), wheels: wheels.build() };
+  });
   return (
     <group>
-      {LIGHTNING.map(([x, z]) => (
-        <group key={`${x}:${z}`} position={[x, 0, z]}>
-          <mesh geometry={lightning.mast} material={steelGrey} castShadow />
-          <mesh position={[0, 165.5, 0]} material={paintWhite}><cylinderGeometry args={[0.35, 0.8, 31, 8]} /></mesh>
-        </group>
-      ))}
-      <lineSegments geometry={lightning.wires}>
-        <lineBasicMaterial color="#5d646b" transparent opacity={0.7} />
-      </lineSegments>
-      {/* Water tower: its water floods the pad at ignition to damp the sound. */}
-      <group position={[125, 0, -150]}>
-        <mesh position={[0, 38, 0]} material={paintWhite} castShadow><cylinderGeometry args={[2.6, 4.2, 76, 16]} /></mesh>
-        <mesh position={[0, 80, 0]} scale={[1, 0.62, 1]} material={paintWhite} castShadow><sphereGeometry args={[13, 28, 18]} /></mesh>
-      </group>
-      {/* Liquid hydrogen and liquid oxygen storage spheres. */}
-      {[[285, -250], [-300, -235]].map(([x, z]) => (
-        <group key={`${x}:${z}`} position={[x, 0, z]}>
-          <mesh position={[0, 16, 0]} material={paintWhite} castShadow><sphereGeometry args={[12.5, 28, 18]} /></mesh>
-          <mesh position={[0, 4, 0]} material={steelGrey}><cylinderGeometry args={[6, 8, 8, 12]} /></mesh>
-        </group>
-      ))}
-      {/* The assembly building and launch control, about 5 km to the south-west. */}
-      <group position={[-2960, 0, 4570]}>
-        <mesh position={[0, 80, 0]} material={buildingMat}><boxGeometry args={[158, 160, 218]} /></mesh>
-        {[-55, 55].map((z) => <mesh key={z} position={[79.6, 70, z]} material={doorMat}><boxGeometry args={[1, 139, 22]} /></mesh>)}
-        <mesh position={[150, 12, -150]} material={buildingMat}><boxGeometry args={[60, 24, 115]} /></mesh>
-      </group>
+      <instancedMesh ref={cars} args={[undefined, undefined, spots.length]}><boxGeometry /><meshStandardMaterial roughness={0.35} metalness={0.3} /></instancedMesh>
+      <instancedMesh ref={cabins} args={[undefined, undefined, spots.length]} material={glazing}><boxGeometry /></instancedMesh>
+      <mesh geometry={van.body} material={vanWhite} castShadow />
+      <mesh geometry={van.dark} material={glazing} castShadow />
+      <mesh geometry={van.wheels} material={rubber} />
     </group>
   );
 }
 
-export function LaunchPad({ story }: { story: Signal }) {
+function Fence({ radius }: { radius: number }) {
+  const parts = useMemo(() => {
+    const posts = new Steelwork();
+    const count = Math.round((radius * Math.PI * 2) / 6);
+    const gate = 40 / radius; // the crawlerway goes through here, at +z
+    for (let i = 0; i < count; i += 1) {
+      const a = (i / count) * Math.PI * 2;
+      if (Math.abs(a - Math.PI / 2) < gate) continue;
+      posts.beam([Math.cos(a) * radius, 0, Math.sin(a) * radius], [Math.cos(a) * radius, 2.9, Math.sin(a) * radius], 0.1);
+    }
+    const start = Math.PI / 2 + gate;
+    const mesh = new THREE.CylinderGeometry(radius, radius, 2.5, 200, 1, true, Math.PI / 2 - start - (Math.PI * 2 - gate * 2), Math.PI * 2 - gate * 2);
+    mesh.translate(0, 1.35, 0);
+    return { posts: posts.build(), mesh };
+  }, [radius]);
+  useEffect(() => () => { parts.posts.dispose(); parts.mesh.dispose(); }, [parts]);
   return (
     <group>
-      <PadSurface />
-      <MobileLauncher story={story} />
-      <SiteStructures />
+      <mesh geometry={parts.posts} material={galvanised} />
+      <mesh geometry={parts.mesh}><meshStandardMaterial color="#9aa3a8" transparent opacity={0.16} roughness={0.6} metalness={0.4} side={THREE.DoubleSide} depthWrite={false} /></mesh>
+    </group>
+  );
+}
+
+// The Vehicle Assembly Building and the launch control centre, about 5 km from Pad 39B.
+function AssemblyBuilding() {
+  const g = useBuilt(() => {
+    const walls = new Steelwork().block(-79, 79, 0, 160, -109, 109).block(120, 180, 0, 24, -207, -92);
+    const doors = new Steelwork().block(79, 80.4, 0, 139, -66, -44).block(79, 80.4, 0, 139, 44, 66);
+    return { walls: walls.build(), doors: doors.build() };
+  });
+  return (
+    <group position={[-2960, 0, 4570]}>
+      <mesh geometry={g.walls} material={cladding} />
+      <mesh geometry={g.doors} material={steelDark} />
+    </group>
+  );
+}
+
+function Surroundings({ siteId }: { siteId: LaunchSiteId }) {
+  const [viewX, , viewZ] = LAUNCH_LOOKS[siteId].ground;
+  const g = useBuilt(() => buildSite(Math.atan2(viewZ, viewX)));
+  const { wires } = useBuilt(buildWires);
+  return (
+    <group>
+      <mesh geometry={g.pale} material={paintWhite} castShadow receiveShadow />
+      <mesh geometry={g.grey} material={steelGrey} castShadow />
+      <mesh geometry={g.thin} material={galvanised} castShadow />
+      <mesh geometry={g.dark} material={steelDark} castShadow receiveShadow />
+      <mesh geometry={g.walls} material={cladding} castShadow receiveShadow />
+      <mesh geometry={g.windows} material={glazing} />
+      <mesh geometry={g.lights} material={lamp} />
+      <lineSegments geometry={wires}><lineBasicMaterial color="#5d646b" transparent opacity={0.55} /></lineSegments>
+      <Fence radius={LAUNCH_LOOKS[siteId].clearing * FENCE_RADIUS} />
+      <Vehicles />
+      {siteId === 'kennedy' && <AssemblyBuilding />}
+    </group>
+  );
+}
+
+export function LaunchPad({ story, siteId, small }: { story: Signal; siteId: LaunchSiteId; small: boolean }) {
+  return (
+    <group>
+      <Hardstand siteId={siteId} />
+      <MobileLauncher story={story} small={small} />
+      <Surroundings siteId={siteId} />
     </group>
   );
 }

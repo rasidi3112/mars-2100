@@ -7,8 +7,10 @@ import { edlLive, entrySample } from '../mission/edl';
 import { STAGE_SECONDS, type LandingStage } from '../mission/landingMachine';
 import { Aeroshell } from './Vehicles';
 import { patchAround } from './sitePatches';
-import { SUN_DIRECTION, approachDurations, approachLive, filmStart, launchHold } from './approachLive';
+import { SUN_DIRECTION, approachDurations, approachLive, devSite, filmStart, launchHold } from './approachLive';
 import { EarthLaunch, alignEarth } from './EarthLaunch';
+import { useGlobeMaps } from './earthData';
+import { DEFAULT_LAUNCH_SITE } from '../mission/launchSites';
 import { LaunchSite } from './LaunchSite';
 
 export const PLANET_RADIUS = 100;
@@ -324,6 +326,8 @@ interface SpaceProps {
 // SITE_SELECT frames the Mars globe. ENTRY rides behind the capsule into the upper atmosphere.
 // ENTRY: the camera rides behind the capsule as it skims into the upper atmosphere.
 export function SpaceScene({ stage, focusSite, onFocusSite, run, reducedMotion, onComplete }: SpaceProps) {
+  const { maps: globe } = useGlobeMaps();
+  const launchSite = devSite ?? DEFAULT_LAUNCH_SITE;
   const craft = useRef<THREE.Group>(null);
   const earthGroup = useRef<THREE.Group>(null);
   const marsFrame = useRef<THREE.Group>(null);
@@ -342,14 +346,14 @@ export function SpaceScene({ stage, focusSite, onFocusSite, run, reducedMotion, 
   useLayoutEffect(() => {
     const departing = stage === 'APPROACH';
     if (earthGroup.current) {
-      alignEarth(earthGroup.current);
+      alignEarth(earthGroup.current, launchSite);
       earthAligned.current = true;
       earthGroup.current.visible = departing;
     }
     if (marsFrame.current) marsFrame.current.visible = !departing;
     if (craft.current) craft.current.visible = !departing;
     if (departing) approachLive.launchProgress = 0;
-  }, [stage]);
+  }, [stage, launchSite]);
 
   useFrame(({ camera, size }, delta) => {
     const key = stage + ':' + run;
@@ -388,7 +392,7 @@ export function SpaceScene({ stage, focusSite, onFocusSite, run, reducedMotion, 
       // The launch scene brings its own sun, with shadows.
       if (sunLight.current) sunLight.current.intensity = segment === 'earth' ? 0 : 3.1;
       if (earthGroup.current && !earthAligned.current) {
-        alignEarth(earthGroup.current);
+        alignEarth(earthGroup.current, launchSite);
         earthAligned.current = true;
       }
       if (segment === 'earth' || segment === 'transit') {
@@ -503,9 +507,9 @@ export function SpaceScene({ stage, focusSite, onFocusSite, run, reducedMotion, 
         <Planet stage={stage} focusSite={focusSite} onFocusSite={onFocusSite} />
       </group>
       <group ref={earthGroup}>
-        <EarthLaunch />
+        <EarthLaunch maps={globe} siteId={launchSite} />
       </group>
-      <LaunchSite active={stage === 'APPROACH'} reducedMotion={reducedMotion} />
+      <LaunchSite active={stage === 'APPROACH'} siteId={launchSite} reducedMotion={reducedMotion} globe={globe.day} weather={globe.clouds} />
       <group ref={craft} position={[24, 18, 620]} scale={stage === 'ENTRY' ? 0.09 : 0.7}>
         <Aeroshell heat={heat} cruiseOffset={cruiseOffset} showCruise />
       </group>

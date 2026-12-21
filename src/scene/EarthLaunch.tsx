@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { NOISE_GLSL } from './glsl';
-import { EARTH_RADIUS, LAUNCH_LAT, LAUNCH_LON, SUN_DIRECTION } from './approachLive';
-import { useGlobeMaps, useSmallScreen } from './earthData';
+import { EARTH_RADIUS, SUN_DIRECTION } from './approachLive';
+import { useSmallScreen } from './earthData';
+import { launchSiteById, type LaunchSiteId } from '../mission/launchSites';
 
 // Same mapping as SpaceScene.latLonToVector. Duplicated so this file does not
 // import the scene that imports it.
@@ -22,12 +23,15 @@ function latLonToVector(lat: number, lon: number, radius: number) {
 // Lighting, ocean glint and haze are drawn in shaders: a visual model, not measured data.
 // The launch itself is in LaunchSite.
 
-const SITE = latLonToVector(LAUNCH_LAT, LAUNCH_LON, 1).normalize();
-const ALIGN_Q = new THREE.Quaternion().setFromUnitVectors(SITE, new THREE.Vector3(0, 1, 0.08).normalize());
+// Where a launch site is on the globe, as a unit vector in the globe's own frame.
+export function siteOnGlobe(id: LaunchSiteId) {
+  const site = launchSiteById(id);
+  return latLonToVector(site.lat, site.lon, 1).normalize();
+}
 
-export function alignEarth(group: THREE.Object3D) {
-  // Turn the launch coast toward the camera as the transit begins.
-  group.quaternion.copy(ALIGN_Q);
+export function alignEarth(group: THREE.Object3D, id: LaunchSiteId) {
+  // Turn the launch coast to the top of the globe as the transit begins.
+  group.quaternion.setFromUnitVectors(siteOnGlobe(id), new THREE.Vector3(0, 1, 0.08).normalize());
 }
 
 // ---------- Earth surface ----------
@@ -187,8 +191,9 @@ const earthAtmosphereFragment = /* glsl */ `
   }
 `;
 
-export function EarthLaunch() {
-  const { maps } = useGlobeMaps();
+export interface GlobeMaps { day: THREE.Texture; night: THREE.Texture; clouds: THREE.Texture }
+
+export function EarthLaunch({ maps, siteId }: { maps: GlobeMaps; siteId: LaunchSiteId }) {
   const small = useSmallScreen();
   const group = useRef<THREE.Group>(null);
   const earthMesh = useRef<THREE.Mesh>(null);
@@ -215,7 +220,7 @@ export function EarthLaunch() {
     uniforms: {
       uClouds: { value: null as THREE.Texture | null },
       uSun: { value: SUN_DIRECTION.clone() },
-      uSite: { value: SITE.clone() },
+      uSite: { value: new THREE.Vector3(0, 1, 0) },
       uRadius: { value: EARTH_RADIUS },
       uScale: { value: 1 },
     },
@@ -239,6 +244,7 @@ export function EarthLaunch() {
     earthMaterial.uniforms.uClouds.value = maps.clouds;
     cloudMaterial.uniforms.uClouds.value = maps.clouds;
   }, [earthMaterial, cloudMaterial, maps]);
+  useEffect(() => { (cloudMaterial.uniforms.uSite.value as THREE.Vector3).copy(siteOnGlobe(siteId)); }, [cloudMaterial, siteId]);
   useEffect(() => () => { atmosphere.dispose(); earthMaterial.dispose(); cloudMaterial.dispose(); }, [atmosphere, earthMaterial, cloudMaterial]);
   const scaleVec = useMemo(() => new THREE.Vector3(), []);
   const inverse = useMemo(() => new THREE.Quaternion(), []);
