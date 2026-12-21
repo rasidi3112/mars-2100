@@ -21,7 +21,7 @@ export function SourcesLanguageNote() {
   return tr.locale === 'en' ? null : <span className="sources-language">{tr.t('common.sourcesInEnglish')}</span>;
 }
 
-const TagLetter = ({ tr, tag }: { tr: Translator; tag: Evidence }) => (
+export const TagLetter = ({ tr, tag }: { tr: Translator; tag: Evidence }) => (
   <span className={'tag-letter is-' + tag.toLowerCase()} title={tr.upper(evidenceLabel(tr, tag))}>{evidenceLetter(tr, tag)}</span>
 );
 
