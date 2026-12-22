@@ -314,6 +314,9 @@ const dampAngle = (current: number, target: number, lambda: number, delta: numbe
   return current + diff * (1 - Math.exp(-lambda * delta));
 };
 
+// The panel is on the right, or on the left in right-to-left languages; the globe takes the other side.
+const panelSide = () => (document.documentElement.dir === 'rtl' ? -1 : 1);
+
 // Building a launch site takes a moment. While the player steps through the list, only the site
 // they stay on is prepared, so the globe keeps turning smoothly.
 function useSettled(id: LaunchSiteId, browsing: boolean) {
@@ -413,7 +416,7 @@ export function SpaceScene({ stage, launchSite, onFocusLaunch, leaving, focusSit
       // The globe stands beside the panel (above it on tall screens) and turns the site in focus
       // toward the camera, north always up.
       const portrait = size.width / size.height < 1;
-      const frame = portrait ? target.set(0, -62, 0) : target.set(48, 4, 0);
+      const frame = portrait ? target.set(0, -62, 0) : target.set(48 * panelSide(), 4, 0);
       const away = portrait ? 390 : 335;
       const p = siteOnGlobe(launchSite);
       const yaw = Math.atan2(frame.x, away) - Math.atan2(p.x, p.z);
@@ -537,7 +540,7 @@ export function SpaceScene({ stage, launchSite, onFocusLaunch, leaving, focusSit
     } else if (stage === 'SITE_SELECT') {
       // Frame the globe beside the site panel (desktop) or above it (portrait screens).
       const portrait = size.width / size.height < 1;
-      const frame = portrait ? new THREE.Vector3(0, -62, 0) : new THREE.Vector3(48, 4, 0);
+      const frame = portrait ? new THREE.Vector3(0, -62, 0) : new THREE.Vector3(48 * panelSide(), 4, 0);
       craft.current?.position.lerp(new THREE.Vector3(-120, 60, 210), 1 - Math.exp(-delta * 1.5));
       craft.current?.lookAt(0, 0, 0);
       camera.position.lerp(frame.clone().setZ(portrait ? 390 : 335), 1 - Math.exp(-delta * 1.6));
