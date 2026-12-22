@@ -4,28 +4,28 @@
 speaker ("perlu tinjauan penutur asli").** None has been checked by a human yet, so none may be
 described as verified. Locked terms and rules: [`glossary.md`](./glossary.md).
 
-Source of truth: `locales/en.ts` (934 keys). The key count includes plural variants
+Source of truth: `locales/en.ts` (968 keys). The key count includes plural variants
 (`.one` / `.other`) that some languages do not use but must still provide.
 
 ## Status per language
 
 | Language | File | Keys | Automated checks | Native review | Reviewer / date |
 |---|---|---|---|---|---|
-| English (source) | `en.ts` | 934 | — | source text | — |
-| Bahasa Indonesia | `id.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| Español | `es.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| 简体中文 | `zh-Hans.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| العربية | `ar.ts` | 958 (934 + Arabic plural forms) | ✓ | **needs native review** | — |
-| Français | `fr.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| 日本語 | `ja.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| 한국어 | `ko.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| Deutsch | `de.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| Português (Brasil) | `pt-BR.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| Русский | `ru.ts` | 946 (934 + Russian plural forms) | ✓ | **needs native review** | — |
-| हिन्दी | `hi.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| Türkçe | `tr.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| Italiano | `it.ts` | 934 / 934 | ✓ | **needs native review** | — |
-| Tiếng Việt | `vi.ts` | 934 / 934 | ✓ | **needs native review** | — |
+| English (source) | `en.ts` | 968 | — | source text | — |
+| Bahasa Indonesia | `id.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| Español | `es.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| 简体中文 | `zh-Hans.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| العربية | `ar.ts` | 992 (968 + Arabic plural forms) | ✓ | **needs native review** | — |
+| Français | `fr.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| 日本語 | `ja.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| 한국어 | `ko.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| Deutsch | `de.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| Português (Brasil) | `pt-BR.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| Русский | `ru.ts` | 980 (968 + Russian plural forms) | ✓ | **needs native review** | — |
+| हिन्दी | `hi.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| Türkçe | `tr.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| Italiano | `it.ts` | 968 / 968 | ✓ | **needs native review** | — |
+| Tiếng Việt | `vi.ts` | 968 / 968 | ✓ | **needs native review** | — |
 
 ✓ = `npm run i18n:check` passes: keys complete, `{placeholders}` identical, every number in the English text present
 (value unchanged, local separators allowed), fixed names kept in Latin script, leading/trailing
