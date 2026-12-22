@@ -49,6 +49,8 @@ const ENTRIES: Entry[] = [
   {
     id: 'transit', tag: 'MODELLED',
     links: [
+      { label: 'Sentinel-2 cloudless (s2maps.eu) by EOX IT Services GmbH · contains modified Copernicus Sentinel data 2016 & 2017 · CC BY 4.0', url: 'https://s2maps.eu' },
+      { label: 'Terrain Tiles on AWS · SRTM elevation, courtesy of USGS', url: 'https://registry.opendata.aws/terrain-tiles' },
       { label: 'NASA GIBS · Global Imagery Browse Services', url: 'https://nasa-gibs.github.io/gibs-api-docs/' },
       { label: 'NASA Visible Earth · Blue Marble', url: 'https://visibleearth.nasa.gov/collection/1484/blue-marble' },
       { label: 'NASA · Artemis II press kit (countdown and ascent)', url: 'https://www.nasa.gov/wp-content/uploads/2026/01/artemis-ii-press-kit.pdf' },
