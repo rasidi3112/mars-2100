@@ -11,6 +11,7 @@ import { MarsLander, STOWED_Y } from './MarsLander';
 import { Parachute } from './parachute';
 import { ALONG, newCraft, newLander, placeCraft, placeLander } from './flightFrame';
 import { EntryGlow } from './EntryGlow';
+import { LandingDust } from './LandingDust';
 import type { MarsLight } from './MarsSky';
 import type { GroundUniforms } from './marsGround';
 import { MARS_SITES } from './marsSites';
@@ -396,6 +397,9 @@ export function LandingFlight({ landing, height, light, ground, signals, focus, 
         </>
       )}
       <group ref={lander} visible={false}><MarsLander thrust={signals.thrust} press={signals.press} legs={signals.legs} unpacked={signals.unpacked} lightsOn={resting} /></group>
+      {(landing.stage === 'DESCENT' || landing.stage === 'TOUCHDOWN' || landing.stage === 'POST_LANDING') && (
+        <LandingDust origin={t.origin} height={height} strength={signals.dust} light={light} small={small} />
+      )}
     </group>
   );
 }
