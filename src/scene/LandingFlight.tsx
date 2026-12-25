@@ -10,6 +10,7 @@ import { Backshell, CruiseModule, HeatShield, type Signal } from './entryVehicle
 import { MarsLander, STOWED_Y } from './MarsLander';
 import { Parachute } from './parachute';
 import { ALONG, newCraft, newLander, placeCraft, placeLander } from './flightFrame';
+import { EntryGlow } from './EntryGlow';
 import type { MarsLight } from './MarsSky';
 import type { GroundUniforms } from './marsGround';
 import { MARS_SITES } from './marsSites';
@@ -391,6 +392,7 @@ export function LandingFlight({ landing, height, light, ground, signals, focus, 
           </group>
           <group ref={shield}><HeatShield heat={signals.heat} char={signals.char} /></group>
           {landing.stage === 'ENTRY' && <group ref={cruise}><CruiseModule arrays sun={light.sunDirection} /></group>}
+          {landing.stage === 'ENTRY' && <group ref={stream}><EntryGlow glow={signals.glow} small={small} /></group>}
         </>
       )}
       <group ref={lander} visible={false}><MarsLander thrust={signals.thrust} press={signals.press} legs={signals.legs} unpacked={signals.unpacked} lightsOn={resting} /></group>
