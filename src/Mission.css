@@ -417,6 +417,11 @@ button:disabled { cursor: not-allowed !important; }
 .edl-telemetry { position: absolute; z-index: 5; left: 28px; bottom: 54px; display: grid; grid-template-columns: repeat(3, auto); gap: 22px; padding: 12px 16px; border-left: 1px solid rgba(240, 195, 142, .55); background: linear-gradient(90deg, rgba(18, 14, 12, .62), rgba(18, 14, 12, .1)); pointer-events: none; }
 .edl-telemetry small { display: block; color: rgba(237, 221, 199, .5); font: 400 max(.46rem, var(--min-text)) var(--mono); letter-spacing: .12em; }
 .edl-telemetry b { display: block; margin-top: 4px; color: #f7efe3; font: 500 .95rem var(--mono); font-variant-numeric: tabular-nums; }
+/* The landing: readouts on one side, what is happening on the other. */
+.edl-deck { position: absolute; z-index: 5; left: 28px; right: 28px; bottom: 54px; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; pointer-events: none; }
+.edl-deck .edl-telemetry { position: static; grid-template-columns: repeat(6, auto); gap: 22px; }
+.edl-deck .edl-telemetry i { color: #ffd3a0; font-size: .68rem; font-style: normal; }
+.edl-deck [hidden] { display: none; }
 .edl-event b { color: #ffd3a0; font-size: .66rem; letter-spacing: .08em; margin-top: 7px; }
 .edl-disclaimer { position: absolute; z-index: 5; left: 50%; bottom: 14px; transform: translateX(-50%); color: rgba(240, 228, 212, .45); white-space: nowrap; font: 400 max(.46rem, var(--min-text)) var(--mono); letter-spacing: .06em; pointer-events: none; }
 .edl-choice-chip { position: absolute; z-index: 5; top: 132px; left: 50%; transform: translateX(-50%); padding: 6px 10px; border: 1px solid rgba(240, 195, 142, .5); color: #ffd6a4; background: rgba(20, 16, 14, .55); font: 500 max(.5rem, var(--min-text)) var(--mono); letter-spacing: .12em; animation: panel-in .3s ease both; }
@@ -587,6 +592,8 @@ button:disabled { cursor: not-allowed !important; }
   .edl-phase { top: 92px; }
   .edl-steps li { font-size: .6rem; letter-spacing: .1em; }
   .edl-telemetry { left: 10px; right: 10px; bottom: 34px; gap: 12px; }
+  .edl-deck { left: 10px; right: 10px; bottom: 40px; flex-direction: column-reverse; align-items: stretch; gap: 8px; }
+  .edl-deck .edl-telemetry { grid-template-columns: repeat(3, auto); gap: 9px 12px; padding: 9px 12px; }
   .edl-telemetry b { font-size: .78rem; }
   .edl-disclaimer { white-space: normal; width: calc(100% - 20px); text-align: center; bottom: 8px; }
   .objective-banner { display: none; }

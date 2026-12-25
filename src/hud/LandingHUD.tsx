@@ -146,10 +146,21 @@ export function LandingFade() {
   return <div className={'stage-fade fade-entry' + (open ? '' : ' is-waiting')}>{!open && <span className="u">{tr.t('app.loading')}</span>}</div>;
 }
 
+// Minutes and seconds since the air began, kept left to right in every script.
+function sinceEntry(met: number) {
+  const seconds = Math.round(Math.abs(met));
+  return `\u2066${met < 0 ? '−' : '+'}${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}\u2069`;
+}
+
 function LiveTelemetry() {
   const tr = useT();
+  const clock = useRef<HTMLElement>(null);
+  const pace = useRef<HTMLElement>(null);
   const altitude = useRef<HTMLElement>(null);
   const speed = useRef<HTMLElement>(null);
+  const load = useRef<HTMLElement>(null);
+  const heat = useRef<HTMLElement>(null);
+  const heatCell = useRef<HTMLDivElement>(null);
   const event = useRef<HTMLElement>(null);
   // Latest translator for the animation loop, so a language switch applies immediately.
   const trRef = useRef(tr);
@@ -157,20 +168,30 @@ function LiveTelemetry() {
   useEffect(() => {
     let frame = 0;
     const tick = () => {
-      const current = trRef.current;
-      if (altitude.current) altitude.current.textContent = edlLive.altitudeKm >= 1 ? current.t('edl.unit.km', { value: current.n(edlLive.altitudeKm, 1) }) : current.t('edl.unit.m', { value: Math.max(0, Math.round(edlLive.altitudeKm * 1000)) });
-      if (speed.current) speed.current.textContent = current.t('edl.unit.kmh', { value: Math.round(edlLive.speedKmh) });
-      if (event.current) event.current.textContent = edlEventText(current, edlLive.event);
+      const { t, n } = trRef.current;
+      const live = edlLive;
+      if (clock.current) clock.current.textContent = sinceEntry(live.met);
+      // Inside some shots time runs faster than it did; the clock says by how much.
+      if (pace.current) pace.current.textContent = live.rate > 1.15 && !live.awaitingDecision ? `×${n(live.rate, 1)}` : '';
+      if (altitude.current) altitude.current.textContent = live.altitudeKm >= 1 ? t('edl.unit.km', { value: n(live.altitudeKm, live.altitudeKm < 100 ? 1 : 0) }) : t('edl.unit.m', { value: Math.max(0, Math.round(live.altitudeKm * 1000)) });
+      if (speed.current) speed.current.textContent = t('edl.unit.kmh', { value: Math.round(live.speedKmh) });
+      if (load.current) load.current.textContent = t('edl.unit.g', { value: n(live.load, 1) });
+      if (heat.current && live.heat !== null) heat.current.textContent = t('edl.unit.celsius', { value: n(Math.round(live.heat / 10) * 10) });
+      if (heatCell.current) heatCell.current.hidden = live.heat === null;
+      if (event.current) event.current.textContent = edlEventText(trRef.current, live.event);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, []);
   return (
-    <div className="edl-telemetry" aria-live="off">
+    <div className="edl-telemetry is-landing" aria-live="off">
+      <div><small className="u">{tr.t('edl.time')}</small><b><span ref={clock}>—</span> <i ref={pace} /></b></div>
       <div><small className="u">{tr.t('edl.altitude')}</small><b ref={altitude}>—</b></div>
       <div><small className="u">{tr.t('edl.speed')}</small><b ref={speed}>—</b></div>
+      <div><small className="u">{tr.t('edl.load')}</small><b ref={load}>—</b></div>
       <div className="edl-event"><small className="u">{tr.t('edl.event')}</small><b className="u" ref={event}>—</b></div>
+      <div ref={heatCell} hidden><small className="u">{tr.t('edl.heat')}</small><b ref={heat}>—</b></div>
     </div>
   );
 }
@@ -192,7 +213,9 @@ export function CinematicHUD({ landing, onSkip, onChoose }: { landing: LandingSt
           ))}
         </ol>
       </div>
-      <LiveTelemetry />
+      <div className="edl-deck">
+        <LiveTelemetry />
+      </div>
       <div className="edl-disclaimer"><span className="u">{tr.t('edl.disclaimerLead')}</span> · {tr.t('edl.disclaimer')}</div>
       <div className="corner-controls">
         <SoundToggle />
