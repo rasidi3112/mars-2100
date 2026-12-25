@@ -440,7 +440,8 @@ button:disabled { cursor: not-allowed !important; }
 .post-landing p { margin: 4px 0 0; color: rgba(239, 226, 210, .68); font-size: .7rem; line-height: 1.55; }
 
 .stage-fade { position: absolute; z-index: 3; inset: 0; pointer-events: none; background: #050404; animation: fade-out 1.6s ease forwards; }
-.stage-fade.fade-descent { background: #d9b8a0; animation-duration: 2.2s; }
+.stage-fade.is-waiting { display: grid; place-items: center; opacity: 1; animation: none; }
+.stage-fade span { color: rgba(245, 236, 222, .6); font: 400 max(.6rem, var(--min-text)) var(--mono); letter-spacing: .16em; animation: panel-in .5s ease .6s both; }
 .stage-fade.fade-post_landing { background: #a7836c; }
 
 /* Settlement HUD */

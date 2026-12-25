@@ -14,7 +14,7 @@ import {
 import { hasLandingCopy, timelineIndex } from './mission/phases';
 import { LanguagePicker } from './hud/LanguagePicker';
 import { MissionTimeline } from './hud/MissionTimeline';
-import { ApproachCard, CinematicHUD, EvidenceTag, LandingConfirmed, PostLandingCard, SiteSelectPanel } from './hud/LandingHUD';
+import { ApproachCard, CinematicHUD, EvidenceTag, LandingConfirmed, LandingFade, PostLandingCard, SiteSelectPanel } from './hud/LandingHUD';
 import { ColdOpen, LaunchTelemetry } from './hud/ColdOpen';
 import { LaunchSitePanel } from './hud/LaunchSitePanel';
 import { launchLive, type LaunchBeat } from './mission/launch';
@@ -330,7 +330,8 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
       {(landing.leaving || (stage === 'APPROACH' && approachSegment === 'earth')) && <div className={'launch-fade' + (landing.leaving ? ' is-closing' : filmRolling ? ' is-open' : '')} />}
       {storm && <div className="storm-wash" />}
       {flareIncoming && <div className="flare-wash" />}
-      {(stage === 'ENTRY' || stage === 'DESCENT' || (stage === 'POST_LANDING' && landing.skipped)) && <div key={stage + landing.run} className={'stage-fade fade-' + stage.toLowerCase()} />}
+      {stage === 'ENTRY' && <LandingFade key={landing.run} />}
+      {stage === 'POST_LANDING' && landing.skipped && <div key={landing.run} className="stage-fade fade-post_landing" />}
 
       {/* ---------- Navigation ---------- */}
       {cinematic || isSpaceStage(stage) ? (

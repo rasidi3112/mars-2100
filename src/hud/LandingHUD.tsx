@@ -133,6 +133,19 @@ function useEdlFlags(active: boolean) {
   return flags;
 }
 
+// Closed until the landing site is ready and the first pictures are drawn, then it opens.
+export function LandingFade() {
+  const tr = useT();
+  const [open, setOpen] = useState(false);
+  useEffect(() => { edlLive.rolling = false; }, []); // left over from the landing before; the scene sets it again
+  useEffect(() => {
+    if (open) return;
+    const timer = window.setInterval(() => { if (edlLive.rolling) setOpen(true); }, 50);
+    return () => window.clearInterval(timer);
+  }, [open]);
+  return <div className={'stage-fade fade-entry' + (open ? '' : ' is-waiting')}>{!open && <span className="u">{tr.t('app.loading')}</span>}</div>;
+}
+
 function LiveTelemetry() {
   const tr = useT();
   const altitude = useRef<HTMLElement>(null);
