@@ -13,6 +13,7 @@ import { LandingFlight, cameraBearing, flightSignals } from './LandingFlight';
 import { compass } from './marsAir';
 import { useMarsGround, type MarsGroundData } from './marsData';
 import { buildGroundGeometry, createGroundMaterial, marsColour } from './marsGround';
+import { MarsRocks } from './MarsRocks';
 import { MARS_TONE } from './marsLook';
 import { MARS_SITES } from './marsSites';
 import { MarsSky, MarsSunLight, useMarsLight, useMarsSurroundings } from './MarsSky';
@@ -162,6 +163,7 @@ function Scene({ props, data, small }: { props: MarsLandingProps; data: MarsGrou
       <MarsSky light={light} storm={storm ? 1 : 0} small={small} />
       <MarsSunLight light={light} focus={shadowCentre} reach={signals.reach} shadows small={small} fade={signals.space} />
       {geometry && surface && <mesh geometry={geometry} material={surface.material} receiveShadow frustumCulled={false} />}
+      {data && <MarsRocks terrain={terrain} boulders={data.boulders} small={small} />}
       <LandingFlight landing={landing} height={terrain.height} light={light} ground={surface?.own ?? null} signals={signals} focus={shadowCentre} ready={data !== null} small={small} reducedMotion={props.reducedMotion} steer={props.steer} onStageComplete={props.onStageComplete} />
       {resting && <OutpostCamera landing={landing} terrain={terrain} overview={props.overview} reducedMotion={props.reducedMotion} focus={props.focus} />}
       <StormDust active={storm} reduced={props.reducedMotion} />
