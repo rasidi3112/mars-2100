@@ -1,5 +1,6 @@
 import type { ContractId } from './contracts';
 import { DEFAULT_CONTRACT } from './contracts';
+import { DESCENT_SECONDS, ENTRY_SECONDS, TOUCHDOWN_SECONDS } from './edl';
 import { DEFAULT_LAUNCH_SITE, type LaunchSiteId } from './launchSites';
 import type { SiteId } from './sites';
 
@@ -116,9 +117,7 @@ export function landingReducer(state: LandingState, event: LandingEvent): Landin
 }
 
 export const isCinematic = (stage: LandingStage) => CINEMATIC.includes(stage);
-export const isSpaceStage = (stage: LandingStage) => stage === 'LAUNCH_SELECT' || stage === 'APPROACH' || stage === 'SITE_SELECT' || stage === 'ENTRY';
+export const isSpaceStage = (stage: LandingStage) => stage === 'LAUNCH_SELECT' || stage === 'APPROACH' || stage === 'SITE_SELECT';
 
 // Stage durations in seconds of animation time (the descent pauses for the trajectory decision).
-export const STAGE_SECONDS = { LAUNCH_SELECT: 1.5, APPROACH: 13, ENTRY: 11, DESCENT: 19, TOUCHDOWN: 9 } as const;
-// Fraction of DESCENT at which backshell separation happens and the trajectory must be chosen.
-export const DECISION_POINT = 0.46;
+export const STAGE_SECONDS = { LAUNCH_SELECT: 1.5, APPROACH: 13, ENTRY: ENTRY_SECONDS, DESCENT: DESCENT_SECONDS, TOUCHDOWN: TOUCHDOWN_SECONDS } as const;

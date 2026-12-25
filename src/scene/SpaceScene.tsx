@@ -3,10 +3,8 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Html, Stars } from '@react-three/drei';
 import * as THREE from 'three';
 import { SITES, type SiteId } from '../mission/sites';
-import { edlLive, entrySample } from '../mission/edl';
 import { STAGE_SECONDS, type LandingStage } from '../mission/landingMachine';
-import { Aeroshell } from './Vehicles';
-import { patchAround } from './sitePatches';
+import { EntryVehicle } from './entryVehicle';
 import { EARTH_RADIUS, SUN_DIRECTION, approachDurations, approachLive, filmStart, launchHold } from './approachLive';
 import { EarthLaunch, alignEarth, siteOnGlobe } from './EarthLaunch';
 import { LaunchGlobe } from './LaunchGlobe';
@@ -16,6 +14,8 @@ import { LaunchSite } from './LaunchSite';
 
 export const PLANET_RADIUS = 100;
 const SPACE_SUN = SUN_DIRECTION;
+const cold = { current: -60 };
+const ZERO = { current: 0 };
 
 // Painted stand-in, shown only until the NASA map textures below have loaded (or if they
 // cannot load). Major albedo regions sit at approximately the right latitude/longitude.
@@ -190,62 +190,6 @@ function useMarsMaps() {
   return maps;
 }
 
-// During entry the camera flies 35–125 km above the chosen site, where the global map is soft.
-// A sharper patch (same Viking colour mosaic at ≈0.7 km/pixel, 1.4 km on phones; MOLA 64 px/degree relief; built by
-// scripts/build-site-patches.mjs) is laid just above the globe there; its edges fade into the globe.
-function createEdgeFade() {
-  const size = 64;
-  const data = new Uint8Array(size * size * 4);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
-    const edge = Math.min(x + 0.5, size - x - 0.5, y + 0.5, size - y - 0.5) / size;
-    const t = Math.min(1, edge / 0.14);
-    data.fill(Math.round(t * t * (3 - 2 * t) * 255), (y * size + x) * 4, (y * size + x) * 4 + 4); // alphaMap reads green
-  }
-  const texture = new THREE.DataTexture(data, size, size);
-  texture.magFilter = texture.minFilter = THREE.LinearFilter;
-  texture.needsUpdate = true;
-  return texture;
-}
-
-function SitePatch({ siteId }: { siteId: SiteId }) {
-  const gl = useThree((state) => state.gl);
-  const site = SITES.find((item) => item.id === siteId) ?? SITES[0];
-  const [maps, setMaps] = useState<{ id: SiteId; color: THREE.Texture; relief: THREE.Texture } | null>(null);
-  const material = useRef<THREE.MeshStandardMaterial>(null);
-  const fade = useMemo(() => createEdgeFade(), []);
-  useEffect(() => () => fade.dispose(), [fade]);
-  useEffect(() => {
-    let cancelled = false;
-    const small = gl.capabilities.maxTextureSize < 4096 || window.matchMedia('(max-width: 800px), (max-height: 500px)').matches;
-    const size = small ? '1k' : '2k';
-    const loader = new THREE.TextureLoader();
-    Promise.all([loader.loadAsync(`${MAP_BASE}site-${siteId}-color-${size}.jpg`), loader.loadAsync(`${MAP_BASE}site-${siteId}-normal-${size}.jpg`)])
-      .then(([color, relief]) => {
-        if (cancelled) { color.dispose(); relief.dispose(); return; }
-        color.colorSpace = THREE.SRGBColorSpace;
-        relief.colorSpace = THREE.NoColorSpace;
-        color.anisotropy = relief.anisotropy = Math.min(8, gl.capabilities.getMaxAnisotropy());
-        setMaps({ id: siteId, color, relief });
-      })
-      .catch(() => { /* the globe alone is still correct, just softer */ });
-    return () => { cancelled = true; };
-  }, [gl, siteId]);
-  useEffect(() => () => { maps?.color.dispose(); maps?.relief.dispose(); }, [maps]);
-  useFrame((_, delta) => {
-    if (material.current && material.current.opacity < 1) material.current.opacity = Math.min(1, material.current.opacity + delta / 0.8);
-  });
-  if (!maps || maps.id !== siteId) return null;
-  const patch = patchAround(site.lat, site.lon);
-  const deg = Math.PI / 180;
-  return (
-    <mesh key={siteId}>
-      {/* Same angles as THREE.SphereGeometry / latLonToVector: phi from 180°W, theta from the north pole. */}
-      <sphereGeometry args={[PLANET_RADIUS * 1.0003, 160, 160, (patch.west + 180) * deg, (patch.east - patch.west) * deg, (90 - patch.north) * deg, (patch.north - patch.south) * deg]} />
-      <meshStandardMaterial ref={material} map={maps.color} normalMap={maps.relief} alphaMap={fade} transparent opacity={0} depthWrite={false} roughness={1} metalness={0} />
-    </mesh>
-  );
-}
-
 function Planet({ stage, focusSite, onFocusSite }: { stage: LandingStage; focusSite: SiteId | null; onFocusSite?: (id: SiteId) => void }) {
   const painted = useMemo(createPlanetTexture, []);
   const maps = useMarsMaps();
@@ -263,11 +207,7 @@ function Planet({ stage, focusSite, onFocusSite }: { stage: LandingStage; focusS
     const p = latLonToVector(site.lat, site.lon, 1);
     const yaw = -Math.atan2(p.x, p.z);
     const lat = (site.lat * Math.PI) / 180;
-    if (stage === 'ENTRY') {
-      // Put the chosen site at the top of the globe, just ahead of the descending vehicle.
-      inner.current.rotation.y = yaw;
-      outer.current.rotation.x = lat - Math.PI / 2 - 0.035;
-    } else if (stage === 'SITE_SELECT') {
+    if (stage === 'SITE_SELECT') {
       inner.current.rotation.y = dampAngle(inner.current.rotation.y, yaw, 2.2, delta);
       outer.current.rotation.x = THREE.MathUtils.damp(outer.current.rotation.x, lat * 0.85, 2.2, delta);
     } else {
@@ -283,7 +223,6 @@ function Planet({ stage, focusSite, onFocusSite }: { stage: LandingStage; focusS
           <sphereGeometry args={[PLANET_RADIUS, 256, 192]} />
           <meshStandardMaterial key={maps ? 'nasa' : 'painted'} map={maps?.color ?? painted ?? undefined} normalMap={maps?.relief ?? undefined} roughness={1} metalness={0} />
         </mesh>
-        {stage === 'ENTRY' && focusSite && maps && <SitePatch siteId={focusSite} />}
         {stage === 'SITE_SELECT' && markers.map(({ site, position }) => (
           <group key={site.id} position={position.toArray()}>
             <mesh lookAt={[0, 0, 0]}>
@@ -343,7 +282,7 @@ interface SpaceProps {
 
 // LAUNCH_SELECT frames the Earth globe, then dives toward the chosen launch site.
 // APPROACH is three pictures in one stage: Earth departure, a compressed transit, then the cruise closing on Mars.
-// SITE_SELECT frames the Mars globe. ENTRY rides behind the capsule into the upper atmosphere.
+// SITE_SELECT frames the Mars globe. The landing itself is another scene (MarsLanding).
 export function SpaceScene({ stage, launchSite, onFocusLaunch, leaving, focusSite, onFocusSite, run, reducedMotion, onComplete }: SpaceProps) {
   const { maps: globe } = useGlobeMaps();
   const padSite = useSettled(launchSite, stage === 'LAUNCH_SELECT' && !leaving);
@@ -359,8 +298,6 @@ export function SpaceScene({ stage, launchSite, onFocusLaunch, leaving, focusSit
   const stageKey = useRef('');
   const done = useRef('');
   const look = useMemo(() => new THREE.Vector3(), []);
-  const heat = useRef(0);
-  const cruiseOffset = useRef(0);
   const earthAligned = useRef(false);
   const picture = useRef('');
   const sunLight = useRef<THREE.DirectionalLight>(null);
@@ -529,8 +466,6 @@ export function SpaceScene({ stage, launchSite, onFocusLaunch, leaving, focusSit
       const craftPos = new THREE.Vector3().lerpVectors(new THREE.Vector3(24, 18, 620), new THREE.Vector3(10, 22, 250), p);
       craft.current?.position.copy(craftPos);
       craft.current?.lookAt(0, 0, 0);
-      cruiseOffset.current = 0;
-      heat.current = 0;
       const camPos = craftPos.clone().add(new THREE.Vector3(-15 + p * 3, 5 + p * 2, 24 - p * 4));
       if (pictureChanged || p < 0.02) camera.position.copy(camPos);
       else camera.position.lerp(camPos, 1 - Math.exp(-delta * 3));
@@ -546,29 +481,6 @@ export function SpaceScene({ stage, launchSite, onFocusLaunch, leaving, focusSit
       camera.position.lerp(frame.clone().setZ(portrait ? 390 : 335), 1 - Math.exp(-delta * 1.6));
       look.lerp(frame, 1 - Math.exp(-delta * 2));
       camera.lookAt(look);
-    } else if (stage === 'ENTRY') {
-      const p = Math.min(1, t / STAGE_SECONDS.ENTRY);
-      // 1 planet unit ≈ 34 km. The vehicle descends from ~125 km to ~35 km before the
-      // view cuts to the parachute phase over the landing site.
-      const altitude = THREE.MathUtils.lerp(3.7, 1.05, ease(p));
-      const pos = new THREE.Vector3(0, PLANET_RADIUS + altitude, 7 - p * 7);
-      if (craft.current) {
-        craft.current.position.copy(pos);
-        craft.current.lookAt(pos.clone().add(new THREE.Vector3(0, -0.3, -1)));
-      }
-      cruiseOffset.current = Math.min(1, t / 2.2);
-      heat.current = Math.sin(Math.min(1, Math.max(0, (p - 0.04) / 0.86)) * Math.PI) * 0.95;
-      const shake = reducedMotion ? 0 : heat.current * 0.012;
-      const camPos = pos.clone().add(new THREE.Vector3(2.5 - p * 0.5, 0.55, 3.3 - p * 0.5));
-      camPos.x += (Math.random() - 0.5) * shake;
-      camPos.y += (Math.random() - 0.5) * shake;
-      if (t < 0.1) camera.position.copy(camPos);
-      else camera.position.lerp(camPos, 1 - Math.exp(-delta * 6));
-      look.copy(pos).add(new THREE.Vector3(-0.9, -0.6, -2.4));
-      camera.lookAt(look);
-      const sample = entrySample(p);
-      Object.assign(edlLive, sample, { progress: p, awaitingDecision: false });
-      if (p >= 1 && done.current !== key) { done.current = key; onComplete('ENTRY', run); }
     }
   });
 
@@ -588,8 +500,8 @@ export function SpaceScene({ stage, launchSite, onFocusLaunch, leaving, focusSit
         {stage === 'LAUNCH_SELECT' && <LaunchGlobe focus={launchSite} still={reducedMotion} leaving={leaving} onFocus={onFocusLaunch} />}
       </group>
       {prepared && <LaunchSite active={stage === 'APPROACH'} siteId={padSite} reducedMotion={reducedMotion} globe={globe.day} weather={globe.clouds} />}
-      <group ref={craft} position={[24, 18, 620]} scale={stage === 'ENTRY' ? 0.09 : 0.7}>
-        <Aeroshell heat={heat} cruiseOffset={cruiseOffset} showCruise />
+      <group ref={craft} position={[24, 18, 620]} scale={0.7}>
+        <EntryVehicle heat={cold} char={ZERO} sun={SPACE_SUN} />
       </group>
     </group>
   );
