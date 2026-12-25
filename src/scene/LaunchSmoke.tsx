@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { Signal } from './Vehicles';
+import type { Signal } from './entryVehicle';
 import { LAUNCH_STORY } from '../mission/launch';
 import type { FlightState } from './LaunchVehicle';
 import { DECK_Y } from './launchLayout';

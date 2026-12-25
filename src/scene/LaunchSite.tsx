@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
-import type { Signal } from './Vehicles';
+import type { Signal } from './entryVehicle';
 import { SUN_ABOVE, airUniforms, createAir, sunVector, type Air } from './atmosphere';
 import { approachLive, launchHold } from './approachLive';
 import { MAP_SPANS, useLaunchMaps, useSmallScreen } from './earthData';

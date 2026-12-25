@@ -5,7 +5,7 @@ import { MobileLauncher } from './LaunchTower';
 import { LAUNCH_LOOKS } from './launchLook';
 import { DECK_Y, FENCE_RADIUS, LIGHTNING, LIGHTNING_TOP, MOUND_FOOT, MOUND_TOP, MOUND_Y, PLATFORM, SPHERES, TRENCH_HALF, WATER_TOWER } from './launchLayout';
 import { Steelwork, cladding, galvanised, glazing, lamp, paint, paintWhite, rubber, scorched, steelDark, steelGrey } from './padKit';
-import type { Signal } from './Vehicles';
+import type { Signal } from './entryVehicle';
 
 // The launch pad and what stands around it. The layout is in launchLayout.ts, the tower and the
 // access arm in LaunchTower.tsx; the lawns and roads belong to the ground shader (launchWorld.ts).

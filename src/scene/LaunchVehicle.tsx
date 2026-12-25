@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { Aeroshell, type Signal } from './Vehicles';
+import { EntryVehicle, type Signal } from './entryVehicle';
 import { NOISE_GLSL } from './glsl';
 import { Steelwork, paint as wornPaint } from './padKit';
 
@@ -544,7 +544,7 @@ export function LaunchVehicle({ flight, hot }: { flight: FlightState; hot: boole
           <Plume material={plumes.upper} geometry={plumeGeometry} radius={1.2} length={46} />
         </group>
         <group position={[0, STACK.capsuleBase, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <Aeroshell heat={ZERO} cruiseOffset={ZERO} showCruise arrays={false} />
+          <EntryVehicle heat={ZERO} char={ZERO} arrays={false} />
         </group>
         {[0, 1, 2].map((index) => (
           <group key={index} ref={(node) => { panels.current[index] = node; }}>

@@ -5,7 +5,7 @@ import { LAUNCH_STORY } from '../mission/launch';
 import { ANKLE, ARMS_OUT, BONES, ELBOW_AXIS_L, ELBOW_AXIS_R, FINGERS, SHIN, THIGH, buildBody, createBones, type Outfit } from './crewBody';
 import { ARM_HINGE } from './launchLayout';
 import { rubber, whitePanel } from './padKit';
-import type { Signal } from './Vehicles';
+import type { Signal } from './entryVehicle';
 
 // Four flight crew in pressure suits walk the access arm in single file, pass the closeout crew at
 // the door of the White Room and climb through the hatch.

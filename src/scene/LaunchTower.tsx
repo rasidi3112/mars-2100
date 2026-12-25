@@ -6,7 +6,7 @@ import { Crew } from './LaunchCrew';
 import { STACK, fairingRadius } from './LaunchVehicle';
 import { ARM_HINGE, ARM_LENGTH, DECK_Y, EXHAUST, MOUND_Y, PLATFORM, TOWER_FACE, TOWER_HALF, TOWER_HEIGHT, TOWER_Z } from './launchLayout';
 import { Steelwork, clearGlass, galvanised, glazing, lamp, paint, paintRed, paintWhite, paintYellow, plated, rubber, scorched, steelDark, steelGrey, steelLight, whitePanel } from './padKit';
-import type { Signal } from './Vehicles';
+import type { Signal } from './entryVehicle';
 
 // The mobile launcher: the platform the rocket stands on, its tower, the umbilical arms and the
 // crew access arm. MODELLED: a stand-in with the parts of a real one.
