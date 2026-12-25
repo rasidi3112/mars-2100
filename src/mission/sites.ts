@@ -13,17 +13,6 @@ export interface SiteFact {
 
 export type FactRow = 'hazards' | 'elevation' | 'resources' | 'energy' | 'confidence';
 
-export interface TerrainProfile {
-  seed: number;
-  relief: number;
-  rockDensity: number;
-  craterDensity: number;
-  layeredScarp: boolean;
-  polygons: boolean;
-  rimRing: boolean;
-  tint: [number, number, number];
-}
-
 export interface LandingSite {
   id: SiteId;
   // Proper names stay in Latin script in every language (NASA usage).
@@ -38,7 +27,6 @@ export interface LandingSite {
   iceAccess: number;
   facts: Record<FactRow, SiteFact>;
   confidence: 'HIGH' | 'MEDIUM';
-  terrain: TerrainProfile;
   // Source titles are the English titles of the linked NASA pages and are not translated.
   sources: { label: string; url: string }[];
 }
@@ -67,7 +55,6 @@ export const SITES: LandingSite[] = [
       confidence: { tag: 'OBSERVED' },
     },
     confidence: 'HIGH',
-    terrain: { seed: 11, relief: 1.15, rockDensity: 1.5, craterDensity: 1, layeredScarp: true, polygons: false, rimRing: true, tint: [1.0, 0.98, 0.96] },
     sources: [
       { label: 'NASA · Jezero crater elevation graph', url: 'https://science.nasa.gov/photojournal/jezero-crater-elevation-graph/' },
       { label: 'NASA/JPL · Jezero hazard map', url: 'https://www.jpl.nasa.gov/images/jezeros-hazard-map' },
@@ -93,7 +80,6 @@ export const SITES: LandingSite[] = [
       confidence: { tag: 'OBSERVED' },
     },
     confidence: 'MEDIUM',
-    terrain: { seed: 29, relief: 0.6, rockDensity: 0.9, craterDensity: 0.7, layeredScarp: false, polygons: true, rimRing: false, tint: [0.97, 0.97, 0.98] },
     sources: [
       { label: 'NASA/JPL · Mars ice deposit holds as much water as Lake Superior', url: 'https://www.jpl.nasa.gov/news/mars-ice-deposit-holds-as-much-water-as-lake-superior/' },
       { label: 'NASA PDS · MOLA gridded topography', url: 'https://pds-geosciences.wustl.edu/missions/mgs/megdr.html' },
@@ -118,7 +104,6 @@ export const SITES: LandingSite[] = [
       confidence: { tag: 'OBSERVED' },
     },
     confidence: 'HIGH',
-    terrain: { seed: 47, relief: 0.45, rockDensity: 0.45, craterDensity: 1.25, layeredScarp: false, polygons: false, rimRing: false, tint: [1.02, 0.99, 0.95] },
     sources: [
       { label: 'NASA/JPL · InSight landing site', url: 'https://www.jpl.nasa.gov/news/press_kits/insight/landing/mission/landing-site' },
     ],
