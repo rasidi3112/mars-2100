@@ -54,7 +54,7 @@ function OutpostCamera({ landing, terrain, overview, reducedMotion, focus }: { l
   const state = useRef({ key: '', since: 0, focusKey: '', focusSince: -10 });
   const v = useMemo(() => ({ look: new THREE.Vector3(), wide: new THREE.Vector3(), target: new THREE.Vector3(), offset: new THREE.Vector3() }), []);
   const sunBearing = MARS_SITES[terrain.site.id].sun.bearing;
-  useFrame(({ camera, clock }, rawDelta) => {
+  useFrame(({ camera, clock, size }, rawDelta) => {
     const lens = camera as THREE.PerspectiveCamera;
     if (lens.fov !== 42 || lens.near !== 0.3) { lens.fov = 42; lens.near = 0.3; lens.far = 6.5e6; lens.updateProjectionMatrix(); }
     camera.up.set(0, 1, 0);
@@ -74,7 +74,8 @@ function OutpostCamera({ landing, terrain, overview, reducedMotion, focus }: { l
       if (overview) v.wide.set(30, terrain.height(30, 34) + 24, 34);
       else {
         const a = cameraBearing(sunBearing) + 0.42;
-        v.wide.set(spot[0] + Math.sin(a) * 20, 0, spot[1] - Math.cos(a) * 20);
+        const away = size.width / size.height < 0.9 ? 31 : 20;
+        v.wide.set(spot[0] + Math.sin(a) * away, 0, spot[1] - Math.cos(a) * away);
         v.wide.y = Math.max(ground + 3.4, terrain.height(v.wide.x, v.wide.z) + 2.2);
       }
       if (camera.position.distanceTo(v.wide) > 400) camera.position.copy(v.wide);

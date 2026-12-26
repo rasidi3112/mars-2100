@@ -98,6 +98,7 @@ export function LandingFlight({ landing, height, light, ground, signals, focus, 
     const time = clock.getElapsedTime();
     const portrait = size.width / size.height < 0.9;
     const wide = portrait ? 1.5 : 1;
+    const lead = portrait ? 0.3 : 1; // on a tall screen the camera looks less far ahead of the craft
     const spot = LANDING_SPOTS[landing.trajectory ?? 'direct'];
     t.target.set(spot[0], height(spot[0], spot[1]), spot[1]);
     let met: number;
@@ -234,7 +235,7 @@ export function LandingFlight({ landing, height, light, ground, signals, focus, 
       }
       case 'limb': {
         put(mix(-22, -17, k), mix(-9, -6.5, k), mix(6.2, 4.6, k));
-        at(20, 1.5, 1.6);
+        at(20 * lead, 1.5 * lead, 1.6);
         fov = 46;
         break;
       }
@@ -248,7 +249,7 @@ export function LandingFlight({ landing, height, light, ground, signals, focus, 
       }
       case 'glide': {
         put(mix(-19, -21, k), mix(10, 7, k), mix(6.5, 7.6, k));
-        at(26, -1, mix(-1.5, -3, k));
+        at(26 * lead, -1, mix(-1.5, -3, k) * lead);
         fov = 46;
         break;
       }
@@ -270,7 +271,9 @@ export function LandingFlight({ landing, height, light, ground, signals, focus, 
         break;
       }
       case 'chute': {
-        put(mix(-16, -24, k), mix(70, 82, k), mix(-14, -6, k));
+        // The parachute hangs 45 m behind: a tall screen needs to stand much further back.
+        const back = portrait ? 1.45 : 1;
+        put(mix(-16, -24, k), mix(70, 82, k) * back, mix(-14, -6, k));
         at(mix(-30, -31, k), 0, 1);
         fov = 44;
         break;
@@ -297,7 +300,7 @@ export function LandingFlight({ landing, height, light, ground, signals, focus, 
         // High beside the shell, the landing place below.
         const turn = time * 0.02 * (reducedMotion ? 0 : 1);
         put(mix(-25, -21, ease(k)), Math.cos(turn) * mix(15, 12, k), Math.sin(turn) * 6 + mix(-9, -13, k));
-        at(mix(15, 19, k), 0.5, -1);
+        at(mix(15, 19, k) * lead, 0.5, -1);
         fov = 50;
         break;
       }

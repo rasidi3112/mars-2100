@@ -426,6 +426,8 @@ button:disabled { cursor: not-allowed !important; }
 .edl-caption { max-width: 360px; padding: 11px 15px; border-inline-end: 1px solid rgba(240, 195, 142, .55); text-align: end; background: rgba(18, 14, 12, .46); animation: panel-in .45s ease both; }
 .edl-caption b { color: #ffd3a0; font: 500 max(.66rem, var(--min-text)) var(--mono); letter-spacing: .1em; }
 .edl-caption p { margin: 5px 0 0; color: rgba(246, 236, 222, .9); font-size: max(.72rem, var(--min-text)); line-height: 1.5; }
+@media (max-width: 1020px) { .edl-deck { flex-direction: column-reverse; align-items: flex-start; gap: 8px; } .edl-caption { max-width: 440px; border-inline-end: 0; border-inline-start: 1px solid rgba(240, 195, 142, .55); text-align: start; } }
+@media (min-width: 801px) and (max-width: 1100px) and (orientation: portrait) { .mars-app .decision-card { top: auto; bottom: 60px; transform: none; } .mars-app .skill-pad { top: auto; bottom: 214px; transform: none; } .edl-deck.is-deciding { visibility: hidden; } }
 .edl-event b { color: #ffd3a0; font-size: .66rem; letter-spacing: .08em; margin-top: 7px; }
 .edl-disclaimer { position: absolute; z-index: 5; left: 50%; bottom: 14px; transform: translateX(-50%); color: rgba(248, 239, 226, .74); white-space: nowrap; font: 400 max(.46rem, var(--min-text)) var(--mono); letter-spacing: .06em; pointer-events: none; }
 .edl-choice-chip { position: absolute; z-index: 5; top: 132px; left: 50%; transform: translateX(-50%); padding: 6px 10px; border: 1px solid rgba(240, 195, 142, .5); color: #ffd6a4; background: rgba(20, 16, 14, .55); font: 500 max(.5rem, var(--min-text)) var(--mono); letter-spacing: .12em; animation: panel-in .3s ease both; }
@@ -596,7 +598,7 @@ button:disabled { cursor: not-allowed !important; }
   .edl-deck { left: 10px; right: 10px; bottom: 40px; flex-direction: column-reverse; align-items: stretch; gap: 8px; }
   .edl-deck .edl-telemetry { grid-template-columns: repeat(3, auto); gap: 9px 12px; padding: 9px 12px; }
   .edl-caption { max-width: none; padding: 9px 12px; }
-  .skill-pad ~ .edl-deck .edl-caption { display: none; }
+  .skill-pad ~ .edl-deck .edl-caption, .edl-deck.is-deciding { display: none; }
   .edl-telemetry b { font-size: .78rem; }
   .edl-disclaimer { white-space: normal; width: calc(100% - 20px); text-align: center; bottom: 8px; }
   .decision-card { top: auto; bottom: 10px; left: 10px; right: 10px; width: auto; transform: none; }
@@ -980,7 +982,7 @@ ul.phase-learn { display: grid; gap: 8px; margin: 8px 0 0; padding: 10px 0 0; li
 .report-footer > div { flex-wrap: wrap; }
 @media (max-width: 800px) {
   .cold-open { left: 12px; right: 12px; bottom: 12%; max-width: none; }
-  .skill-pad { top: auto; right: 10px; left: 10px; bottom: 108px; width: auto; transform: none; }
+  .skill-pad { top: auto; right: 10px; left: 10px; bottom: 138px; width: auto; transform: none; }
   .cold-open h2 { font-size: 2rem; }
 }
 

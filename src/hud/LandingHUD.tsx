@@ -210,7 +210,7 @@ export function CinematicHUD({ landing, onSkip, onChoose }: { landing: LandingSt
           ))}
         </ol>
       </div>
-      <div className="edl-deck">
+      <div className={'edl-deck' + (flags.awaiting ? ' is-deciding' : '')}>
         <LiveTelemetry />
         {!flags.awaiting && <div className="edl-caption" key={flags.event} role="status"><b className="u">{edlEventText(tr, flags.event)}</b><p>{edlNoteText(tr, flags.event)}</p></div>}
       </div>
