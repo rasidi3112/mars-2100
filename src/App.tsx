@@ -317,8 +317,6 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
           />
         </Suspense>
       </div>
-      {/* The dotted texture belongs to the surface of Mars; over a photographic sky it shows as a grid. */}
-      {!isSpaceStage(stage) && <div className={'world-grain' + (storm ? ' storm-grain' : '')} />}
       {(landing.leaving || (stage === 'APPROACH' && approachSegment === 'earth')) && <div className={'launch-fade' + (landing.leaving ? ' is-closing' : filmRolling ? ' is-open' : '')} />}
       {storm && <div className="storm-wash" />}
       {flareIncoming && <div className="flare-wash" />}
