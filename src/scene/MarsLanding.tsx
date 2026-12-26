@@ -196,7 +196,7 @@ function Scene({ props, data, small }: { props: MarsLandingProps; data: MarsGrou
               />
             );
           })}
-          {habitat && <Astronauts center={habitat.position} visible={!settlement.blackout && !(settlement.flareResponse === 'shelter' && flare)} />}
+          <Astronauts center={habitat ? habitat.position : LANDING_SPOTS[landing.trajectory ?? 'divert']} beside={habitat ? 'habitat' : 'lander'} terrain={terrain} small={small} visible={stage === 'SETTLEMENT' && !settlement.blackout && !(settlement.flareResponse === 'shelter' && flare)} />
         </group>
       )}
     </group>

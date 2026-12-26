@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import * as THREE from 'three';
@@ -7,7 +7,9 @@ import type { ModuleKind, OutpostModule } from '../mission/settlement';
 import type { Translator } from '../i18n';
 import { moduleName } from '../i18n/format';
 import { BatteryModel, BermModel, DrillModel, FissionModel, GreenhouseModel, HabitatModel, LifeSupportModel, SolarModel, WaterModel } from './outpostModels';
+import { Person, type Pose } from './Person';
 import { Rover } from './Rover';
+import { buildBody } from './crewBody';
 
 export interface ModuleVisualState {
   powered: boolean;
@@ -141,44 +143,39 @@ export function PowerCables({ modules, terrain }: { modules: OutpostModule[]; te
   return <group>{geometries.map(({ id, geometry }) => <mesh key={id} geometry={geometry} receiveShadow><meshStandardMaterial color="#2f2a27" roughness={0.8} /></mesh>)}</group>;
 }
 
-export function Astronauts({ center, visible }: { center: [number, number]; visible: boolean }) {
-  return visible ? <group>{[0, 1].map((i) => <Astronaut key={i} index={i} center={center} />)}</group> : null;
-}
-
-function Astronaut({ index, center }: { index: number; center: [number, number] }) {
-  const person = useRef<THREE.Group>(null);
-  const phase = index * 2.8;
+// Two of the crew outside: beside the lander on the first day, later along the front of the habitat.
+export function Astronauts({ center, terrain, visible, small, beside }: { center: [number, number]; terrain: Terrain; visible: boolean; small: boolean; beside: 'lander' | 'habitat' }) {
+  const body = useMemo(() => buildBody('surface', small ? 0.022 : 0.0155), [small]);
+  useEffect(() => () => body.dispose(), [body]);
+  const poses = useMemo<Pose[]>(() => [0, 1].map(() => ({ visible: false, x: 0, y: 0, z: 0, heading: 0, stride: 0, pace: 0, climb: 0, wave: 0, talk: 0, glance: 0 })), []);
   useFrame(({ clock }) => {
-    if (!person.current) return;
-    // Short EVA patrol along the habitat's front, inside the berm line.
-    const t = clock.getElapsedTime() * 0.32 + phase;
-    person.current.position.set(center[0] + Math.sin(t) * 2.4, Math.abs(Math.sin(clock.getElapsedTime() * 2.3 + phase)) * 0.04, center[1] + 2.15 + index * 0.3);
-    person.current.rotation.y = Math.cos(t) > 0 ? Math.PI / 2 : -Math.PI / 2;
+    const now = clock.getElapsedTime();
+    poses.forEach((pose, i) => {
+      pose.visible = visible;
+      if (!visible) return;
+      const [px, pz] = [pose.x, pose.z];
+      if (beside === 'habitat' || i === 1) {
+        // Back and forth, slower than on Earth: with a third of the weight a step lasts longer.
+        const t = now * 0.24 + i * 2.8;
+        const [cx, cz, reach, gap] = beside === 'habitat' ? [center[0], center[1], 2.5, i ? 5.2 : 2.25] /* one inside the soil wall, one outside */ : [center[0] - 1.4, center[1] + 1.6, 1.9, 4.6];
+        pose.x = cx + Math.sin(t) * reach;
+        pose.z = cz + gap + Math.sin(t * 2) * 0.22;
+        const along = Math.cos(t);
+        pose.heading = (Math.PI / 2) * Math.tanh(along * 4);
+        pose.pace = THREE.MathUtils.smoothstep(Math.abs(along), 0.04, 0.4) * 0.8;
+        pose.stride += (Math.hypot(pose.x - px, pose.z - pz) / 1.5) * Math.PI * 2 * (px === 0 && pz === 0 ? 0 : 1);
+        pose.glance = 0.12 * Math.sin(now * 0.6 + i);
+      } else {
+        // The first one down looks around, and waves now and then.
+        pose.x = center[0] - 3.6;
+        pose.z = center[1] + 5.4;
+        pose.heading = -0.35 + 0.22 * Math.sin(now * 0.21);
+        pose.glance = 0.45 * Math.sin(now * 0.37);
+        const beat = now % 16;
+        pose.wave = beat > 11 && beat < 14.4 ? (beat - 11 < 3 ? beat - 11 : (14.4 - beat) * 0.8) : 0;
+      }
+      pose.y = terrain.height(pose.x, pose.z);
+    });
   });
-  return (
-    <group ref={person}>
-      <mesh position={[0, 0.75, 0]} castShadow>
-        <capsuleGeometry args={[0.2, 0.42, 4, 8]} />
-        <meshStandardMaterial color="#dbd9cf" roughness={0.72} />
-      </mesh>
-      <mesh position={[0, 1.18, 0.02]} castShadow>
-        <sphereGeometry args={[0.19, 16, 12]} />
-        <meshStandardMaterial color="#ede5d2" metalness={0.15} roughness={0.4} />
-      </mesh>
-      <mesh position={[0, 1.18, 0.16]}>
-        <sphereGeometry args={[0.13, 12, 10]} />
-        <meshStandardMaterial color="#c79c4f" metalness={0.8} roughness={0.2} />
-      </mesh>
-      <mesh position={[0, 0.85, -0.22]} castShadow>
-        <boxGeometry args={[0.32, 0.4, 0.16]} />
-        <meshStandardMaterial color="#cfccc2" roughness={0.7} />
-      </mesh>
-      {[-0.11, 0.11].map((x) => (
-        <mesh key={x} position={[x, 0.25, 0.02]} castShadow>
-          <cylinderGeometry args={[0.07, 0.08, 0.48, 8]} />
-          <meshStandardMaterial color="#d7d4c9" roughness={0.75} />
-        </mesh>
-      ))}
-    </group>
-  );
+  return <group>{poses.map((pose, i) => <Person key={i} pose={pose} outfit="surface" geometry={body} />)}</group>;
 }
