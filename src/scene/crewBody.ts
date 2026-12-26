@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 
-// People for the launch pad. A body is described as a few dozen rounded limbs that melt into each
+// People: the crew on the launch pad and on Mars. A body is described as a few dozen rounded limbs that melt into each
 // other, a skin is laid over them once when the scene loads, and bones move it. That gives cloth
 // that bends at the knees and elbows without any downloaded model. MODELLED, nobody in particular.
 
-export type Outfit = 'flight' | 'closeoutA' | 'closeoutB';
+export type Outfit = 'flight' | 'surface' | 'closeoutA' | 'closeoutB';
+// Both suits hold pressure: thick cloth, helmet, heavy boots.
+export const pressurised = (outfit: Outfit) => outfit === 'flight' || outfit === 'surface';
 type V3 = [number, number, number];
 
 // The arms are modelled held out from the body, so that sleeves and chest never melt together.
@@ -32,12 +34,13 @@ const JOINTS: { at: V3; parent: number }[] = [
   { at: flip(HIP), parent: 0 }, { at: flip(KNEE), parent: 13 }, { at: flip(FOOT), parent: 14 },
 ];
 
-type Tint = 'suit' | 'glove' | 'boot' | 'pack' | 'helmet' | 'ring' | 'skin' | 'cap' | 'gear';
+type Tint = 'suit' | 'glove' | 'boot' | 'pack' | 'supply' | 'helmet' | 'ring' | 'skin' | 'cap' | 'gear';
 interface Limb { a: V3; b: V3; ra: number; rb: number; bone: number; tint: Tint; squash?: V3; melt?: number }
 
 function limbs(outfit: Outfit): Limb[] {
-  const flight = outfit === 'flight';
-  const bulk = flight ? 1.12 : 1;
+  const flight = pressurised(outfit);
+  const surface = outfit === 'surface';
+  const bulk = surface ? 1.36 : flight ? 1.12 : 1;
   const list: Limb[] = [
     { a: [-0.045, 0.93, -0.005], b: [0.045, 0.93, -0.005], ra: 0.135 * bulk, rb: 0.135 * bulk, bone: 0, tint: 'suit', melt: 0.05 },
     { a: [0, 0.97, 0], b: [0, 1.12, 0.005], ra: 0.147 * bulk, rb: 0.142 * bulk, bone: 1, tint: 'suit', squash: [0.92, 1, 1.18], melt: 0.06 },
@@ -48,16 +51,23 @@ function limbs(outfit: Outfit): Limb[] {
   both({ a: SHOULDER, b: ELBOW, ra: 0.071 * bulk, rb: 0.056 * bulk, bone: 4, tint: 'suit', melt: 0.035 }, 7);
   both({ a: ELBOW, b: along(WRIST, ARM_DIR, -0.015), ra: 0.057 * bulk, rb: 0.043 * bulk, bone: 5, tint: 'suit', melt: 0.025 }, 8);
   const palm = along(WRIST, ARM_DIR, 0.075);
-  both({ a: along(WRIST, ARM_DIR, -0.02), b: palm, ra: flight ? 0.05 : 0.034, rb: 0.043, bone: 6, tint: 'glove', squash: [1, 1, 1.15], melt: 0.012 }, 9);
+  both({ a: along(WRIST, ARM_DIR, -0.02), b: palm, ra: surface ? 0.062 : flight ? 0.05 : 0.034, rb: surface ? 0.052 : 0.043, bone: 6, tint: 'glove', squash: [1, 1, 1.15], melt: 0.012 }, 9);
   both({ a: palm, b: FINGERS, ra: 0.041, rb: 0.026, bone: 6, tint: 'glove', squash: [1.25, 1.25, 0.95], melt: 0.012 }, 9);
   both({ a: along(palm, ARM_DIR, -0.03), b: [palm[0] - 0.012, palm[1] - 0.045, palm[2] + 0.058], ra: 0.02, rb: 0.015, bone: 6, tint: 'glove', melt: 0.012 }, 9);
   both({ a: HIP, b: KNEE, ra: 0.095 * bulk, rb: 0.066 * bulk, bone: 10, tint: 'suit', melt: 0.035 }, 13);
   both({ a: KNEE, b: [FOOT[0], FOOT[1] + 0.09, FOOT[2]], ra: 0.068 * bulk, rb: 0.055 * bulk, bone: 11, tint: 'suit', melt: 0.03 }, 14);
-  both({ a: [FOOT[0], FOOT[1] + (flight ? 0.13 : 0.05), FOOT[2]], b: [FOOT[0], 0.07, FOOT[2]], ra: flight ? 0.068 : 0.052, rb: 0.056, bone: 12, tint: 'boot', melt: 0.02 }, 15);
-  both({ a: [FOOT[0], 0.047, -0.055], b: [FOOT[0] + 0.012, 0.036, 0.155], ra: 0.05, rb: 0.042, bone: 12, tint: 'boot', melt: 0.03 }, 15);
+  both({ a: [FOOT[0], FOOT[1] + (flight ? 0.13 : 0.05), FOOT[2]], b: [FOOT[0], 0.07, FOOT[2]], ra: surface ? 0.088 : flight ? 0.068 : 0.052, rb: surface ? 0.074 : 0.056, bone: 12, tint: 'boot', melt: 0.02 }, 15);
+  both({ a: [FOOT[0], 0.047, -0.055], b: [FOOT[0] + 0.012, 0.036, 0.155], ra: surface ? 0.066 : 0.05, rb: surface ? 0.056 : 0.042, bone: 12, tint: 'boot', melt: 0.03 }, 15);
   if (flight) {
     list.push({ a: [0, 1.4, 0], b: [0, 1.5, 0.004], ra: 0.1, rb: 0.096, bone: 2, tint: 'suit', melt: 0.05 });
     list.push({ a: [-0.012, 1.665, 0.006], b: [0.012, 1.665, 0.006], ra: 0.142, rb: 0.142, bone: 3, tint: 'helmet', squash: [1.02, 0.93, 0.95], melt: 0.004 });
+    if (surface) {
+      // Air, water, power and radio on the back; the controls on the chest; the ring the helmet locks in.
+      list.push({ a: [0, 1.1, -0.275], b: [0, 1.46, -0.275], ra: 0.168, rb: 0.16, bone: 2, tint: 'supply', squash: [0.8, 1, 1.32], melt: 0.012 });
+      list.push({ a: [-0.055, 1.27, 0.195], b: [0.055, 1.27, 0.195], ra: 0.062, rb: 0.062, bone: 2, tint: 'pack', squash: [1, 1, 1.5], melt: 0.01 });
+      list.push({ a: [0, 1.505, 0.002], b: [0, 1.53, 0.002], ra: 0.135, rb: 0.135, bone: 2, tint: 'ring', squash: [1, 1.6, 1], melt: 0.01 });
+      return list;
+    }
     both({ a: [0.115, 1.33, 0.105], b: [0.125, 1.2, 0.1], ra: 0.05, rb: 0.048, bone: 2, tint: 'pack', squash: [1, 1, 1.25], melt: 0.008 }, 2);
     both({ a: [0.158, 0.76, 0.03], b: [0.158, 0.66, 0.035], ra: 0.05, rb: 0.048, bone: 10, tint: 'suit', squash: [1.25, 1, 1], melt: 0.02 }, 13);
   } else {
@@ -126,6 +136,23 @@ function colourAt(out: number[], outfit: Outfit, tint: Tint, x: number, y: numbe
   const put = (r: number, g: number, b: number) => { out.push(r, g, b); };
   const ax = Math.abs(x);
   const dark: V3 = [0.03, 0.034, 0.045];
+  if (outfit === 'surface') {
+    // White against the heat, orange bands to tell people apart, and dust that climbs from the boots.
+    const stain = Math.max(0, Math.min(0.72, (0.62 - y) * 0.95)) * (0.75 + 0.25 * Math.sin(x * 61 + y * 43) * Math.sin(z * 57 + y * 29));
+    const wear = (r: number, g: number, b: number) => put(r + (0.33 - r) * stain, g + (0.195 - g) * stain, b + (0.10 - b) * stain);
+    const down = (ax - SHOULDER[0]) * ARM_DIR[0] + (y - SHOULDER[1]) * ARM_DIR[1];
+    if (tint === 'suit') {
+      if ((ax > 0.25 && down > 0.15 && down < 0.19) || (y > 0.70 && y < 0.74 && ax < 0.26)) return wear(0.62, 0.17, 0.035);
+      if (ax < 0.17 && Math.abs(y - 1.05) < 0.016) return wear(0.28, 0.28, 0.28);
+      return wear(0.77, 0.755, 0.71);
+    }
+    if (tint === 'glove') return down > 0.6 ? wear(0.16, 0.16, 0.17) : wear(0.62, 0.61, 0.58);
+    if (tint === 'boot') return y < 0.03 ? put(0.05, 0.045, 0.04) : wear(0.55, 0.54, 0.51);
+    if (tint === 'supply') return Math.abs(y - 1.3) < 0.007 || Math.abs(ax - 0.075) < 0.005 ? put(0.2, 0.2, 0.2) : y < 1.0 ? put(0.3, 0.3, 0.3) : wear(0.70, 0.69, 0.65);
+    if (tint === 'pack') return z > 0.232 ? put(...dark) : wear(0.5, 0.5, 0.49);
+    if (tint === 'ring') return put(0.42, 0.43, 0.44);
+    return wear(0.8, 0.79, 0.75);
+  }
   if (tint === 'suit') {
     const base: V3 = flight ? [0.72, 0.135, 0.016] : [0.74, 0.73, 0.69];
     if (flight) {
@@ -168,9 +195,10 @@ function colourAt(out: number[], outfit: Outfit, tint: Tint, x: number, y: numbe
 // hundredths of a second per body.
 export function buildBody(outfit: Outfit, step: number) {
   const body = limbs(outfit);
-  const flight = outfit === 'flight';
-  const min: V3 = [-0.74, -0.03, -0.26];
-  const cells = [Math.ceil(1.48 / step / 4) * 4, Math.ceil(1.9 / step / 4) * 4, Math.ceil(0.54 / step / 4) * 4];
+  const flight = pressurised(outfit);
+  const wide = outfit === 'surface'; // room for the pack on the back
+  const min: V3 = wide ? [-0.8, -0.03, -0.46] : [-0.74, -0.03, -0.26];
+  const cells = [(wide ? 1.6 : 1.48), 1.9, (wide ? 0.78 : 0.54)].map((size) => Math.ceil(size / step / 4) * 4);
   const [nx, ny, nz] = cells.map((n) => n + 1);
   const at = (i: number, j: number, k: number) => i + nx * (j + ny * k);
   const field = new Float32Array(nx * ny * nz).fill(1);
