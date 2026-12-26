@@ -145,7 +145,10 @@ const cloudFragment = /* glsl */ `
     float dist = length(cameraPosition - vPosW) / max(uScale, 0.0001);
     float near = 1.0 - smoothstep(uRadius * 0.25, uRadius * 1.1, dist);
     cover = clamp(cover + (vnoise(p * 180.0) - 0.5) * 0.3 * near * smoothstep(0.05, 0.5, cover), 0.0, 1.0);
-    cover = smoothstep(0.08, 0.72, cover);
+    // The map says how much of the sky is covered, not how thick the clouds are. MODELLED: thickness
+    // varies on every scale, so a covered ocean is not one white sheet.
+    float thick = fbm(p * 7.0 + 3.7, 5) * 0.75 + fbm(p * 34.0, 4) * 0.25;
+    cover = smoothstep(0.06, 1.0, cover) * mix(0.34, 1.0, smoothstep(0.30, 0.68, thick));
     // Keep the sky over the pad clear, as it was at launch.
     cover *= 1.0 - smoothstep(0.9975, 0.9997, dot(p, normalize(uSite)));
 
@@ -154,7 +157,7 @@ const cloudFragment = /* glsl */ `
     float ndl = dot(N, L);
     float lit = smoothstep(-0.1, 0.5, ndl);
     vec3 lowSun = mix(vec3(1.0, 0.8, 0.68), vec3(1.0), smoothstep(0.0, 0.25, ndl));
-    vec3 colour = vec3(1.0) * (0.02 + lit * (1.5 + 0.5 * cover)) * lowSun;
+    vec3 colour = vec3(0.96, 0.98, 1.0) * (0.02 + lit * (0.95 + 0.55 * cover)) * lowSun;
     gl_FragColor = vec4(colour, cover * 0.94);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
