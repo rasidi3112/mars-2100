@@ -173,14 +173,6 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
     return () => window.clearTimeout(timer);
   }, [landing.leaving, landing.run]);
 
-  useEffect(() => {
-    const audio = missionAudio();
-    if (stage === 'ENTRY') audio.cue('plasma');
-    else if (stage === 'DESCENT') audio.cue('chute');
-    else if (stage === 'TOUCHDOWN') audio.cue('engine');
-    else if (stage === 'POST_LANDING') audio.cue('thump');
-  }, [stage, landing.run]);
-
   // Reduced motion and any touchdown that ends before a grade is recorded stay neutral.
   // This must resolve before the settlement is created, and it never picks a trajectory.
   useEffect(() => {

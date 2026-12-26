@@ -6,13 +6,15 @@
 // story (D minor at the pad, B♭ as the rocket climbs, F after booster separation, C in space,
 // B♭ again for entry and landing, D major at the outpost), sea wind at the pad, a countdown
 // pulse, an engine rumble that follows the rocket's thrust, and a low thump at each staging event.
+// The landing is heard from inside the craft: nothing in space, then the air.
 
+import { edlLive } from '../mission/edl';
 import { MET, launchLive } from '../mission/launch';
+import { MET as FLIGHT, POWERED } from '../mission/marsFlight';
 
 const STORAGE_KEY = 'mars2100.audio.v1';
 
 export type AudioBed = 'pad' | 'launch' | 'transit' | 'approach' | 'entry' | 'descent' | 'surface' | 'storm' | 'silent';
-export type AudioCue = 'plasma' | 'chute' | 'engine' | 'thump';
 
 type ChordId = 'dmin' | 'bb' | 'f' | 'c' | 'bbLow' | 'dmaj';
 type LayerId = 'wind' | 'rumble' | 'roar' | 'rush' | 'hiss' | 'storm';
@@ -27,12 +29,11 @@ const CHORDS: Record<ChordId, { notes: number[]; level: number }> = {
   dmaj: { notes: [73.42, 146.83, 220.0, 369.99, 587.33], level: 0.9 }, // D2 D3 A3 F♯4 D5
 };
 
-// What each bed plays, apart from the launch, which follows the rocket (see followLaunch).
-const BEDS: Record<Exclude<AudioBed, 'pad' | 'launch'>, { chord: ChordId | null; chordLevel: number; layers: Partial<Record<LayerId, number>> }> = {
+// What each bed plays, apart from the launch and the landing, which follow the flight itself.
+type Followed = 'pad' | 'launch' | 'entry' | 'descent';
+const BEDS: Record<Exclude<AudioBed, Followed>, { chord: ChordId | null; chordLevel: number; layers: Partial<Record<LayerId, number>> }> = {
   transit: { chord: 'c', chordLevel: 1, layers: {} },
   approach: { chord: 'c', chordLevel: 1, layers: {} },
-  entry: { chord: 'bbLow', chordLevel: 1, layers: { rush: 0.2 } },
-  descent: { chord: 'bbLow', chordLevel: 1, layers: { hiss: 0.07 } },
   surface: { chord: 'dmaj', chordLevel: 0.75, layers: { wind: 0.025 } },
   storm: { chord: 'dmin', chordLevel: 0.55, layers: { storm: 1 } },
   silent: { chord: null, chordLevel: 0, layers: {} },
@@ -78,9 +79,9 @@ class MissionAudio {
   private layers: Partial<Record<LayerId, GainNode>> = {};
   private chord: ChordVoice | null = null;
   private follow = 0;
+  private following: 'launch' | 'landing' | null = null;
+  private landingMet = Number.NaN;
   private launchState = { clock: Number.NEGATIVE_INFINITY, met: -1, beat: '' };
-  private lastCue = '';
-  private lastCueAt = 0;
 
   constructor() {
     this.muted = readMuted();
@@ -114,18 +115,6 @@ class MissionAudio {
     if (this.bed === bed) return;
     this.bed = bed;
     if (this.unlocked) this.applyBed();
-  }
-
-  cue(name: AudioCue) {
-    if (!this.unlocked || this.muted || this.reduced || !this.ctx) return;
-    const now = performance.now();
-    if (this.lastCue === name && now - this.lastCueAt < 500) return;
-    this.lastCue = name;
-    this.lastCueAt = now;
-    if (name === 'plasma') this.burst(0.9, 300, 2400, 0.1, 1.4);
-    else if (name === 'chute') { this.thump(66, 0.5, 0.45, 0.35); this.burst(0.05, 300, 1800, 0.1, 1.2, 0.3); }
-    else if (name === 'engine') this.burst(0.3, 120, 1400, 0.12, 1.6);
-    else this.thump(46, 0.9, 0.5);
   }
 
   // ---------- graph ----------
@@ -349,19 +338,63 @@ class MissionAudio {
 
   private applyBed() {
     if (!this.ctx) return;
+    // Boarding and the climb are one piece of music, entry and descent another: switching between
+    // the two halves keeps following.
     if (this.bed === 'pad' || this.bed === 'launch') {
-      // Boarding and the climb are one piece of music: switching between them keeps following.
-      if (this.follow) return;
-      this.launchState = { clock: Number.NEGATIVE_INFINITY, met: -1, beat: '' };
-      this.followLaunch();
-      this.follow = window.setInterval(() => this.followLaunch(), 50);
+      if (this.following !== 'launch') this.launchState = { clock: Number.NEGATIVE_INFINITY, met: -1, beat: '' };
+      this.keepUp('launch', () => this.followLaunch());
+      return;
+    }
+    if (this.bed === 'entry' || this.bed === 'descent') {
+      if (this.following !== 'landing') this.landingMet = Number.NaN;
+      this.keepUp('landing', () => this.followLanding());
       return;
     }
     window.clearInterval(this.follow);
-    this.follow = 0;
+    this.following = null;
     const bed = BEDS[this.bed];
     this.setChord(bed.chord, bed.chordLevel);
     for (const id of Object.keys(this.layers) as LayerId[]) this.level(id, bed.layers[id] ?? 0, 0.5);
+  }
+
+  private keepUp(what: 'launch' | 'landing', step: () => void) {
+    if (this.following === what) return;
+    window.clearInterval(this.follow);
+    this.following = what;
+    step();
+    this.follow = window.setInterval(step, 50);
+  }
+
+  // The landing: silence above the air, a rush that swells with the braking, the parachute's double
+  // bang, wind in the lines, then the engines until the legs touch.
+  private followLanding() {
+    if (!this.ctx) return;
+    const { met, load } = edlLive;
+    const falling = met > 0 && met < FLIGHT.parachute;
+    const hanging = met >= FLIGHT.parachute && met < FLIGHT.backshell;
+    const burning = met >= POWERED.ignition && met < POWERED.touchdown;
+    const power = burning ? (met < POWERED.final ? 0.5 : 0.34) : 0;
+    const air = falling ? Math.min(1, load / 9) ** 0.7 : 0;
+    this.setChord(met >= POWERED.touchdown ? 'dmaj' : 'bbLow', met >= POWERED.touchdown ? 0.75 : 1);
+    this.level('rush', 0.4 * air, 0.12);
+    this.level('hiss', hanging ? 0.1 : 0, 0.3);
+    this.level('rumble', Math.max(power, 0.22 * air), 0.1);
+    this.level('roar', power * 0.8, 0.1);
+    this.level('storm', 0, 0.5);
+    this.level('wind', met >= POWERED.touchdown ? 0.025 : 0, 0.8);
+    // Moments, unless the film has just cut past them.
+    const last = this.landingMet;
+    this.landingMet = met;
+    if (!(met - last < 3)) return;
+    const crossed = (at: number) => last < at && met >= at;
+    if (crossed(FLIGHT.cruiseSeparation)) { this.thump(70, 0.5, 0.35); this.burst(0.03, 500, 2600, 0.08, 0.5); }
+    if (crossed(FLIGHT.parachute)) this.thump(90, 0.3, 0.4);
+    if (crossed(FLIGHT.inflated)) { this.thump(58, 0.6, 0.55); this.burst(0.05, 300, 1800, 0.12, 1.2); }
+    if (crossed(FLIGHT.heatShield)) this.thump(80, 0.4, 0.35);
+    if (crossed(FLIGHT.legs)) { this.thump(120, 0.2, 0.22); this.thump(105, 0.25, 0.26, 0.9); }
+    if (crossed(FLIGHT.backshell)) this.thump(62, 0.5, 0.45);
+    if (crossed(POWERED.ignition)) this.burst(0.25, 60, 900, 0.16, 1.2);
+    if (crossed(POWERED.touchdown)) this.thump(44, 0.9, 0.6);
   }
 
   // During the launch film the music follows the rocket itself: the chord moves on at liftoff,
