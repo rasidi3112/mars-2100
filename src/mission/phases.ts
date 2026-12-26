@@ -3,7 +3,7 @@ import type { SettlementPhase } from './settlement';
 import type { Evidence } from './sites';
 
 // Phase structure. All wording lives in the locale files:
-//   timeline.<index>, phase.<PHASE>.title / .objective.* / .why.* / .learn.<n>, landingCopy.<STAGE>.*
+//   timeline.<index>, phase.<PHASE>.title / .objective.* / .why.* / .learn.<n>
 export const TIMELINE_STEPS = 8;
 
 export function timelineIndex(stage: LandingStage, phase: SettlementPhase | null): number {
@@ -28,7 +28,3 @@ export const PHASES: Record<SettlementPhase, PhaseCopy> = {
   CRISIS: { number: 7, learn: ['OBSERVED', 'MODELLED', 'GAMEPLAY', 'GAMEPLAY'] },
   REPORT: { number: 8, learn: [] },
 };
-
-// Landing stages that show an objective banner (text: landingCopy.<STAGE>.objective / .why).
-export type LandingCopyStage = 'APPROACH' | 'SITE_SELECT' | 'ENTRY' | 'DESCENT' | 'TOUCHDOWN' | 'POST_LANDING';
-export const hasLandingCopy = (stage: LandingStage): stage is LandingCopyStage => stage !== 'SETTLEMENT' && stage !== 'LAUNCH_SELECT';

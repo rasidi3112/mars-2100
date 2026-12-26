@@ -5,7 +5,7 @@ import type { ContractId } from '../mission/contracts';
 import type { LandingState, Trajectory } from '../mission/landingMachine';
 import { SKILL_CARGO, SKILL_DAMAGE, landingDamageFor, resourceDistanceFactor } from '../mission/settlement';
 import { useT, type Translator } from '../i18n';
-import { edlEventText, evidenceLabel, evidenceLetter, siteFact, siteText } from '../i18n/format';
+import { edlEventText, edlNoteText, evidenceLabel, evidenceLetter, siteFact, siteText } from '../i18n/format';
 import { ContractPicker } from './ContractPicker';
 import { SoundToggle } from './SoundToggle';
 import { FullscreenToggle } from './FullscreenToggle';
@@ -161,7 +161,6 @@ function LiveTelemetry() {
   const load = useRef<HTMLElement>(null);
   const heat = useRef<HTMLElement>(null);
   const heatCell = useRef<HTMLDivElement>(null);
-  const event = useRef<HTMLElement>(null);
   // Latest translator for the animation loop, so a language switch applies immediately.
   const trRef = useRef(tr);
   useEffect(() => { trRef.current = tr; }, [tr]);
@@ -178,7 +177,6 @@ function LiveTelemetry() {
       if (load.current) load.current.textContent = t('edl.unit.g', { value: n(live.load, 1) });
       if (heat.current && live.heat !== null) heat.current.textContent = t('edl.unit.celsius', { value: n(Math.round(live.heat / 10) * 10) });
       if (heatCell.current) heatCell.current.hidden = live.heat === null;
-      if (event.current) event.current.textContent = edlEventText(trRef.current, live.event);
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
@@ -190,7 +188,6 @@ function LiveTelemetry() {
       <div><small className="u">{tr.t('edl.altitude')}</small><b ref={altitude}>—</b></div>
       <div><small className="u">{tr.t('edl.speed')}</small><b ref={speed}>—</b></div>
       <div><small className="u">{tr.t('edl.load')}</small><b ref={load}>—</b></div>
-      <div className="edl-event"><small className="u">{tr.t('edl.event')}</small><b className="u" ref={event}>—</b></div>
       <div ref={heatCell} hidden><small className="u">{tr.t('edl.heat')}</small><b ref={heat}>—</b></div>
     </div>
   );
@@ -205,7 +202,7 @@ export function CinematicHUD({ landing, onSkip, onChoose }: { landing: LandingSt
   const confirmed = landing.stage === 'TOUCHDOWN' && flags.event === 'engineCutoff';
   return (
     <>
-      <div className="edl-phase" role="status">
+      <div className="edl-phase">
         <div className="edl-mission u">MARS 2100 <span>·</span> {site.name}{landing.replay && <em> · {tr.t('common.replay')}</em>}</div>
         <ol className="edl-steps u">
           {steps.map((step, index) => (
@@ -215,6 +212,7 @@ export function CinematicHUD({ landing, onSkip, onChoose }: { landing: LandingSt
       </div>
       <div className="edl-deck">
         <LiveTelemetry />
+        {!flags.awaiting && <div className="edl-caption" key={flags.event} role="status"><b className="u">{edlEventText(tr, flags.event)}</b><p>{edlNoteText(tr, flags.event)}</p></div>}
       </div>
       <div className="edl-disclaimer"><span className="u">{tr.t('edl.disclaimerLead')}</span> · {tr.t('edl.disclaimer')}</div>
       <div className="corner-controls">

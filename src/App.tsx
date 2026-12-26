@@ -11,7 +11,7 @@ import {
   COSTS, DOSE_CAUTION, FLARE_SOL, LANDING_SPOTS, MODULE_INFO, flareDoseFor, shieldingOf, SETTLEMENT_LENGTH, UPGRADABLE, capacityOf, countKind, createSettlement, forecast, hasKind, settlementReducer, solarOutput,
   upgradeCost, warningsFor, BATTERY_BANK, type HabitatPad, type SettlementAction, type FlareResponse, type SettlementState, type StormResponse,
 } from './mission/settlement';
-import { hasLandingCopy, timelineIndex } from './mission/phases';
+import { timelineIndex } from './mission/phases';
 import { LanguagePicker } from './hud/LanguagePicker';
 import { MissionTimeline } from './hud/MissionTimeline';
 import { ApproachCard, CinematicHUD, EvidenceTag, LandingConfirmed, LandingFade, PostLandingCard, SiteSelectPanel } from './hud/LandingHUD';
@@ -378,9 +378,6 @@ function App({ seed }: { seed?: AppTestSeed } = {}) {
           <div className="confirm-fade"><LandingConfirmed /></div>
           <PostLandingCard landing={landing} onBegin={() => dispatchLanding({ type: 'BEGIN_SURFACE_OPS' })} />
         </>
-      )}
-      {hasLandingCopy(stage) && stage !== 'POST_LANDING' && stage !== 'SITE_SELECT' && stage !== 'APPROACH' && (
-        <div className="objective-banner"><b>{tr.t(`landingCopy.${stage}.objective`)}</b><span>{tr.t(`landingCopy.${stage}.why`)}</span></div>
       )}
 
       {/* ---------- Settlement ---------- */}

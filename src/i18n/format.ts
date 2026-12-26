@@ -94,3 +94,6 @@ export function siteFact(tr: Translator, site: LandingSite, row: FactRow, part: 
 export const siteResourceInline = (tr: Translator, site: LandingSite) => tr.t(`site.${site.id}.fact.resources.inline`);
 
 export const edlEventText = (tr: Translator, event: EdlEvent) => tr.t(`edl.ev.${event}`);
+
+// One sentence on what is happening. Two moments of one action share it.
+export const edlNoteText = (tr: Translator, event: EdlEvent) => tr.t(`edl.note.${event === 'parachuteInflation' ? 'parachuteDeploy' : event === 'engineCutoff' ? 'touchdown' : event}`);
