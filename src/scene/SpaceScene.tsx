@@ -12,6 +12,7 @@ import { useGlobeMaps } from './earthData';
 import type { LaunchSiteId } from '../mission/launchSites';
 import { LaunchSite } from './LaunchSite';
 import { MarsGlobe } from './MarsGlobe';
+import { useMarsGround } from './marsData';
 
 export const PLANET_RADIUS = 100;
 const SPACE_SUN = SUN_DIRECTION;
@@ -115,6 +116,10 @@ export function SpaceScene({ stage, launchSite, onFocusLaunch, leaving, focusSit
   const [calm, setCalm] = useState(false);
   useEffect(() => { const timer = window.setTimeout(() => setCalm(true), 1200); return () => window.clearTimeout(timer); }, []);
   const prepared = calm || leaving || stage !== 'LAUNCH_SELECT';
+  // The maps of the landing site in view are fetched ahead, once the launch film no longer needs the
+  // connection, so that the landing can start without a wait.
+  const [away, setAway] = useState(false);
+  useMarsGround(stage === 'SITE_SELECT' || (stage === 'APPROACH' && away) ? focusSite : null);
   const craft = useRef<THREE.Group>(null);
   const earthGroup = useRef<THREE.Group>(null);
   const marsFrame = useRef<THREE.Group>(null);
@@ -228,6 +233,7 @@ export function SpaceScene({ stage, launchSite, onFocusLaunch, leaving, focusSit
       const pictureChanged = picture.current !== segment;
       picture.current = segment;
       approachLive.segment = segment;
+      if (segment !== 'earth' && !away) setAway(true);
       // The launch scene brings its own sun, with shadows.
       if (sunLight.current) sunLight.current.intensity = segment === 'earth' ? 0 : 5;
       if (earthGroup.current && !earthAligned.current) {
