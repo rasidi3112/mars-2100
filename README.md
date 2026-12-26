@@ -73,9 +73,13 @@ The app labels its facts **OBSERVED** (measured), **MODELLED** (calculated or si
 |---|---|
 | Earth globe | NASA Blue Marble, Black Marble 2016 and VIIRS clouds of 20 March 2021 |
 | Launch sites | Sentinel-2 cloudless 2016 (EOX), NASA Blue Marble, SRTM elevation |
-| Mars globe | USGS/NASA Viking colour mosaic, NASA MOLA relief (slopes ×4) |
 | Countdown and ascent | NASA Artemis II and Space Launch System references, rounded |
-| Mars surface, vehicle, pads and crew | Conceptual, not models of real hardware or places |
+| Mars globe | USGS/NASA Viking colour mosaic, NASA MOLA relief at true height |
+| Ground of the landing sites | HiRISE (31 cm per pixel), CTX, THEMIS and Viking pictures; HiRISE, CTX and HRSC/MOLA heights |
+| Flight to the surface | The reconstructed flight of NASA's Perseverance, 18 February 2021 |
+| Sky and haze | Computed from dust in the air, with scattering measured by Curiosity |
+| Small stones, dust, glow and exhaust | Modelled |
+| Vehicle, pads, outpost and crew | Conceptual, not models of real hardware |
 
 <details>
 <summary><b>NASA reference values for the launch</b></summary>
@@ -98,6 +102,23 @@ From the Artemis II press kit, the launch day updates and the SLS Reference Guid
 </details>
 
 <details>
+<summary><b>NASA reference values for the landing</b></summary>
+
+| Event | Since entry | Height | Speed |
+|---|---|---|---|
+| Cruise stage separation | −10:00 | about 1,600 km | 16,600 km/h |
+| Entry interface | 0:00 | 131 km | 19,200 km/h |
+| Peak heating, about 1,600 °C | +1:08 | 42 km | 18,400 km/h |
+| Peak deceleration, 10.7 g | +1:23 | 27 km | 15,000 km/h |
+| Parachute, Mach 1.8 | +4:01 | 12.6 km | 1,490 km/h |
+| Heat shield released | +4:23 | 10.5 km | 520 km/h |
+| Backshell separation | +5:58 | 2.2 km | 300 km/h |
+
+Times and values from the reconstructed flight; heights are above the landing point in Jezero, and the first row is extrapolated. After that Perseverance used a sky crane; this lander brakes on its engines and sets down on legs, like InSight. A real lander for a crew would be far too heavy for a parachute: NASA's studies brake it with engines instead.
+
+</details>
+
+<details>
 <summary><b>Sources</b></summary>
 
 **Earth and launch**
@@ -116,6 +137,10 @@ From the Artemis II press kit, the launch day updates and the SLS Reference Guid
 - [NASA/NSSDC: Mars fact sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/marsfact.html)
 - [NASA PDS: MOLA MEGDR topography archive](https://pds-geosciences.wustl.edu/missions/mgs/megdr.html)
 - [USGS Astrogeology: Mars Viking colorized global mosaic](https://astrogeology.usgs.gov/search/map/mars_viking_colorized_global_mosaic_232m)
+- [USGS Astrogeology: Analysis Ready Data (HiRISE and CTX pictures and heights)](https://stac.astrogeology.usgs.gov/docs/)
+- [University of Arizona: HiRISE](https://www.uahirise.org/ESP_045994_1985), credit NASA/JPL/University of Arizona
+- [Chen-Chen et al. 2019: how Martian dust scatters light, from Curiosity's cameras](https://arxiv.org/abs/1905.01074)
+- [Schneegans et al. 2024: rendering of atmospheres with Mie theory](https://doi.org/10.1111/cgf.15010)
 - [NASA/JPL: Jezero hazard map](https://www.jpl.nasa.gov/images/jezeros-hazard-map)
 - [NASA: Jezero crater elevation graph](https://science.nasa.gov/photojournal/jezero-crater-elevation-graph/)
 - [NASA/JPL: InSight landing site](https://www.jpl.nasa.gov/news/press_kits/insight/landing/mission/landing-site)
@@ -124,6 +149,9 @@ From the Artemis II press kit, the launch day updates and the SLS Reference Guid
 
 **Landing and life support**
 
+- [NASA: Mars 2020 trajectory, aerodynamics and atmosphere reconstruction](https://ntrs.nasa.gov/citations/20210024320)
+- [NASA: Post-flight analysis of the Mars 2020 landing](https://ntrs.nasa.gov/citations/20210024126)
+- [NASA: Human Mars entry, descent and landing study](https://ntrs.nasa.gov/citations/20160012109)
 - [NASA: Perseverance parachute deployment](https://science.nasa.gov/resource/perseverance-deploys-its-parachute-illustration/)
 - [NASA: Terrain Relative Navigation](https://www.nasa.gov/directorates/stmd/impact-story-terrain-relative-navigation/)
 - [NASA: ISS water recovery milestone](https://www.nasa.gov/missions/station/iss-research/nasa-achieves-water-recovery-milestone-on-international-space-station/)
@@ -136,7 +164,7 @@ The maps are rebuilt from their sources by the scripts in [`scripts/`](scripts).
 
 ## License and credits
 
-Code: [MIT License](LICENSE). NASA and USGS data: public domain. Launch-site imagery: [Sentinel-2 cloudless – https://s2maps.eu](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 & 2017), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), colour-corrected and retouched for this project. Elevation: SRTM courtesy of the U.S. Geological Survey, ETOPO1 from NOAA.
+Code: [MIT License](LICENSE). NASA and USGS data: public domain. HiRISE pictures: NASA/JPL/University of Arizona. Launch-site imagery: [Sentinel-2 cloudless – https://s2maps.eu](https://s2maps.eu) by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2016 & 2017), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), colour-corrected and retouched for this project. Elevation: SRTM courtesy of the U.S. Geological Survey, ETOPO1 from NOAA.
 
 This is an independent educational project. It is not affiliated with or endorsed by NASA, USGS or any launch site.
 
