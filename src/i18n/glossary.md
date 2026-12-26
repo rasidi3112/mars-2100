@@ -17,7 +17,7 @@ English (`src/i18n/locales/en.ts`) is the source of truth.
    Write the language's usual spacing (e.g. French "28 %"), never a different unit.
 3. **Fixed names stay in Latin script, untranslated:** MARS 2100, NASA, JPL, Jezero Crater,
    Utopia Planitia, Elysium Planitia, Perseverance, Curiosity, InSight, Phoenix, Opportunity,
-   Viking 2, MOXIE, RAD, SHARAD, MOLA, HiRISE, MRO, KRUSTY, Kilopower, ISS, ECLSS, Veggie,
+   Viking 2, MOXIE, RAD, SHARAD, MOLA, HiRISE, CTX, THEMIS, HRSC, MRO, KRUSTY, Kilopower, ISS, ECLSS, Veggie,
    Artemis II, SLS, Blue Marble, Black Marble, VIIRS, Sentinel-2, EOX, Copernicus, SRTM, Lombok, Biak,
    Ariane 6, Vega C, Webb, Europa Clipper, Tianwen-1, White Room
    (add the translation in brackets after "White Room" the first time, e.g. "White Room (ruang putih)").
@@ -36,8 +36,9 @@ English (`src/i18n/locales/en.ts`) is the source of truth.
    the same thing — the simple text may never be less correct.
 6. **The disclaimer must stay clear** (`sources.intro`, `sources.gameplay.text`,
    `approach.footnote`, `site.footnote`, `edl.disclaimer`, `report.footer`): educational
-   simulation · not an official mission design · not endorsed by NASA · procedural landing-site
-   terrain, not MOLA/HiRISE data · the globe uses Viking colour and MOLA data, relief exaggerated 4 times.
+   simulation · not an official mission design · not endorsed by NASA · the ground and its relief are
+   measured (HiRISE, CTX, THEMIS, Viking, HRSC, MOLA) and shown at true height · finer detail, small
+   stones and dust are modelled · vehicle, outpost and story are invented.
 7. **Links to NASA sources are not translated.** The app shows `common.sourcesInEnglish`
    next to them.
 8. **When unsure, keep the English term and add a short explanation** in brackets. Never guess.
