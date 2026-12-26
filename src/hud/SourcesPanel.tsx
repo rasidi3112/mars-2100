@@ -17,6 +17,9 @@ const ENTRIES: Entry[] = [
   {
     id: 'edl', tag: 'OBSERVED',
     links: [
+      { label: 'NASA · Mars 2020 trajectory and atmosphere reconstruction', url: 'https://ntrs.nasa.gov/citations/20210024320' },
+      { label: 'NASA · Post-flight analysis of the Mars 2020 landing', url: 'https://ntrs.nasa.gov/citations/20210024126' },
+      { label: 'NASA · Human Mars entry, descent and landing study', url: 'https://ntrs.nasa.gov/citations/20160012109' },
       { label: 'NASA · Perseverance parachute deployment', url: 'https://science.nasa.gov/resource/perseverance-deploys-its-parachute-illustration/' },
       { label: 'NASA · Terrain Relative Navigation', url: 'https://www.nasa.gov/directorates/stmd/impact-story-terrain-relative-navigation/' },
     ],
@@ -24,6 +27,8 @@ const ENTRIES: Entry[] = [
   {
     id: 'sites', tag: 'OBSERVED',
     links: [
+      { label: 'USGS Astrogeology · HiRISE and CTX pictures and heights', url: 'https://stac.astrogeology.usgs.gov/docs/' },
+      { label: 'HiRISE · Jezero Crater, NASA/JPL/University of Arizona', url: 'https://www.uahirise.org/ESP_045994_1985' },
       { label: 'NASA · Jezero crater elevation', url: 'https://science.nasa.gov/photojournal/jezero-crater-elevation-graph/' },
       { label: 'NASA/JPL · InSight landing site', url: 'https://www.jpl.nasa.gov/news/press_kits/insight/landing/mission/landing-site' },
       { label: 'NASA/JPL · Utopia Planitia ice deposit', url: 'https://www.jpl.nasa.gov/news/mars-ice-deposit-holds-as-much-water-as-lake-superior/' },
@@ -61,7 +66,10 @@ const ENTRIES: Entry[] = [
   },
   {
     id: 'modelled', tag: 'MODELLED',
-    links: [],
+    links: [
+      { label: 'Chen-Chen et al. 2019 · Martian dust seen by Curiosity', url: 'https://arxiv.org/abs/1905.01074' },
+      { label: 'Schneegans et al. 2024 · Rendering atmospheres with Mie theory', url: 'https://doi.org/10.1111/cgf.15010' },
+    ],
   },
   {
     id: 'gameplay', tag: 'GAMEPLAY',

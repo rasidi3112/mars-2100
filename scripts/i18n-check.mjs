@@ -26,7 +26,7 @@ const only = args.filter((arg) => !arg.startsWith('--'));
 // "Jezero Crater" may become e.g. "cratère de Jezero".
 const FIXED_NAMES = [
   'MARS 2100', 'NASA', 'JPL', 'Jezero', 'Utopia Planitia', 'Elysium Planitia', 'Perseverance', 'Curiosity',
-  'InSight', 'Phoenix', 'Opportunity', 'MOXIE', 'RAD', 'SHARAD', 'MOLA', 'HiRISE', 'MRO', 'KRUSTY', 'Kilopower',
+  'InSight', 'Phoenix', 'Opportunity', 'MOXIE', 'RAD', 'SHARAD', 'MOLA', 'HiRISE', 'CTX', 'THEMIS', 'HRSC', 'MRO', 'KRUSTY', 'Kilopower',
   'ISS', 'ECLSS', 'Viking 2', 'Veggie', 'Artemis', 'SLS', 'Blue Marble', 'Black Marble', 'VIIRS', 'White Room',
   'Sentinel-2', 'EOX', 'Copernicus', 'SRTM', 'Lombok', 'Ariane 6', 'Vega C', 'Webb', 'Europa Clipper', 'Tianwen-1',
 ];
