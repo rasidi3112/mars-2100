@@ -9,7 +9,7 @@ Runs in the browser, in 15 languages.
 
 **[▶ Play it in your browser](https://rasidi3112.github.io/mars-2100/)**
 
-<img src="docs/media/mars2100-demo.gif" width="720" alt="MARS 2100 in a few frames: choosing a launch site on the Earth globe, the pad on Lombok, the crew boarding, liftoff, the climb above the clouds, booster separation and the edge of space, then the cruise, the Mars globe, atmospheric entry, touchdown, the outpost and the mission report.">
+<img src="docs/media/mars2100-demo.gif" width="720" alt="MARS 2100 in a few frames: choosing a launch site on the Earth globe, the pad on Lombok, the crew boarding, liftoff and the climb to space, then the cruise, the Mars globe, the glowing heat shield, the parachute, the powered descent over Jezero, touchdown, two astronauts beside the lander, the outpost and the mission report.">
 
 ![Built with React Three Fiber](https://img.shields.io/badge/3D-React%20Three%20Fiber-c96a3c)
 ![15 languages](https://img.shields.io/badge/languages-15-5b8c5a)
@@ -39,10 +39,14 @@ Each site has its own coast, relief, light and flight direction, built from sate
 | <img src="docs/media/boarding.jpg" alt="Crew boarding: astronauts in orange suits walk the access arm into the White Room beside the capsule." width="420"> | <img src="docs/media/liftoff.jpg" alt="Liftoff: the rocket rises beside its tower above clouds of smoke lit by the engines." width="420"> |
 | **Leave Earth** | **Choose a landing site** |
 | <img src="docs/media/launch.jpg" alt="Leaving Earth: the rocket climbs above a deck of clouds, with the coast of Lombok below." width="420"> | <img src="docs/media/site-selection.jpg" alt="Site selection: the Mars globe with Jezero Crater, Utopia Planitia and Elysium Planitia compared side by side." width="420"> |
-| **Enter the atmosphere** | **Touch down** |
-| <img src="docs/media/entry.jpg" alt="Atmospheric entry: the heat shield glows above the terrain around Jezero." width="420"> | <img src="docs/media/touchdown.jpg" alt="Touchdown: the lander settles in a cloud of dust during the steering check." width="420"> |
+| **Cast off the cruise stage** | **Enter the atmosphere** |
+| <img src="docs/media/cruise-stage.jpg" alt="Cruise stage separation: the capsule and its solar wings 1,600 km above Mars." width="420"> | <img src="docs/media/entry.jpg" alt="Peak heating: the tiles of the heat shield glow at 1,600 °C, with a wake of hot gas behind the capsule." width="420"> |
+| **Open the parachute** | **Come down over Jezero** |
+| <img src="docs/media/parachute.jpg" alt="Parachute inflation: an orange and white parachute 21.5 m wide slows the capsule 12 km up." width="420"> | <img src="docs/media/descent.jpg" alt="Powered descent: the lander brakes 100 m above the rippled floor of Jezero, the crater rim on the horizon." width="420"> |
+| **Touch down** | **Take the first steps** |
+| <img src="docs/media/touchdown.jpg" alt="Final approach: exhaust drives streaks of dust outward under the lander during the steering check." width="420"> | <img src="docs/media/first-steps.jpg" alt="The first day: one astronaut waves beside the lander and the rover." width="420"> |
 | **Build and run the outpost** | **Read the mission report** |
-| <img src="docs/media/outpost.jpg" alt="The outpost: habitat inside a soil berm, greenhouse, water recovery, battery bank and lander." width="420"> | <img src="docs/media/report.jpg" alt="Mission report: resilience score, power chart and the consequences of each decision." width="420"> |
+| <img src="docs/media/outpost.jpg" alt="The outpost: habitat inside a wall of soil bags, greenhouse, solar arrays, water recovery and battery bank." width="420"> | <img src="docs/media/report.jpg" alt="Mission report: resilience score, power chart and the consequences of each decision." width="420"> |
 
 Every choice carries forward: the landing site sets sunlight, water and hazards, the descent decides the damage, and the systems you build decide who survives a dust storm and a solar flare. A simple and a detailed reading level use the same numbers and rules.
 
