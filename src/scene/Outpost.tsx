@@ -6,6 +6,7 @@ import type { Terrain } from './terrain';
 import type { ModuleKind, OutpostModule } from '../mission/settlement';
 import type { Translator } from '../i18n';
 import { moduleName } from '../i18n/format';
+import { Rover } from './Rover';
 
 export interface ModuleVisualState {
   powered: boolean;
@@ -268,35 +269,6 @@ function BermModel() {
   );
 }
 
-function RoverModel({ active }: { active: boolean }) {
-  const wheels = useRef<THREE.Mesh[]>([]);
-  useFrame((_, delta) => {
-    if (active) wheels.current.forEach((wheel) => { if (wheel) wheel.rotation.y += delta * 1.6; });
-  });
-  return (
-    <group>
-      <mesh position={[0, 0.57, 0]} castShadow>
-        <boxGeometry args={[1.35, 0.42, 0.92]} />
-        <meshStandardMaterial color="#c9c7bd" metalness={0.36} roughness={0.58} />
-      </mesh>
-      <mesh position={[0.2, 1.02, 0]} castShadow>
-        <boxGeometry args={[0.55, 0.45, 0.7]} />
-        <meshStandardMaterial color="#a7aa9f" metalness={0.36} roughness={0.56} />
-      </mesh>
-      <mesh position={[-0.45, 1.05, 0.3]} rotation={[0, 0, 0.5]}>
-        <cylinderGeometry args={[0.03, 0.03, 0.8, 6]} />
-        <meshStandardMaterial color="#41494c" metalness={0.5} />
-      </mesh>
-      {[-0.55, 0.55].flatMap((x) => [-0.52, 0.52].map((z) => (
-        <mesh key={x + ':' + z} ref={(node) => { if (node && !wheels.current.includes(node)) wheels.current.push(node); }} position={[x, 0.27, z]} rotation={[Math.PI / 2, 0, 0]}>
-          <cylinderGeometry args={[0.27, 0.27, 0.18, 14]} />
-          <meshStandardMaterial color="#31383a" roughness={0.9} />
-        </mesh>
-      )))}
-    </group>
-  );
-}
-
 function FissionModel({ powered }: { powered: boolean }) {
   const glow = useRef<THREE.MeshBasicMaterial>(null);
   useFrame((_, delta) => { if (glow.current) glow.current.opacity = THREE.MathUtils.damp(glow.current.opacity, powered ? 0.9 : 0.15, 2, delta); });
@@ -381,8 +353,21 @@ export function Building({ module, terrain, visual, selected, onSelect, tr }: { 
       const z = working ? cz + Math.cos(t) * (cleaning ? radius : 7.5) : cz;
       group.current.position.x = THREE.MathUtils.damp(group.current.position.x, x, cleaning ? 1.4 : 0.8, delta);
       group.current.position.z = THREE.MathUtils.damp(group.current.position.z, z, cleaning ? 1.4 : 0.8, delta);
-      group.current.position.y = terrain.height(group.current.position.x, group.current.position.z);
-      if (working) group.current.rotation.y = -t + Math.PI;
+      // It points where it drives, and leans with the ground under its wheels.
+      const p = group.current.position;
+      const turn = working ? Math.atan2(Math.sin(t) * (cleaning ? radius : 7.5), Math.cos(t) * radius) : 0.5;
+      const gap = Math.atan2(Math.sin(turn - group.current.rotation.y), Math.cos(turn - group.current.rotation.y));
+      group.current.rotation.y += gap * (1 - Math.exp(-delta * 1.6));
+      const fx = Math.cos(group.current.rotation.y);
+      const fz = -Math.sin(group.current.rotation.y);
+      const front = terrain.height(p.x + fx * 0.9, p.z + fz * 0.9);
+      const rear = terrain.height(p.x - fx * 0.9, p.z - fz * 0.9);
+      const left = terrain.height(p.x + fz * 0.75, p.z - fx * 0.75);
+      const right = terrain.height(p.x - fz * 0.75, p.z + fx * 0.75);
+      p.y = (front + rear + left + right) / 4;
+      group.current.rotation.order = 'YZX';
+      group.current.rotation.z = Math.atan2(front - rear, 1.8);
+      group.current.rotation.x = Math.atan2(left - right, 1.5);
     }
   });
   const [x, z] = module.position;
@@ -396,7 +381,7 @@ export function Building({ module, terrain, visual, selected, onSelect, tr }: { 
       case 'greenhouse': return <GreenhouseModel powered={visual.powered} compact={module.variant === 'compact'} />;
       case 'battery': return <BatteryModel charge={visual.charge} />;
       case 'shield': return <BermModel />;
-      case 'rover': return <RoverModel active={module.active} />;
+      case 'rover': return <Rover brushing={module.active && visual.cleaning} />;
       case 'fission': return <FissionModel powered={visual.powered} />;
       case 'drill': return <DrillModel powered={visual.powered} />;
     }
