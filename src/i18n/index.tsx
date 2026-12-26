@@ -38,13 +38,13 @@ export interface Translator {
 }
 
 // Right-to-left text (Arabic) with Western digits: ratios ("12 / 100"), ranges ("50–85%"), signed values
-// ("−15%", "+5.7") and percentages ("42%") stay one left-to-right unit inside the
+// ("−15%", "+5.7"), percentages ("42%") and degrees ("1,600 °C") stay one left-to-right unit inside the
 // sentence, as CLDR formats them for Arabic. Without this the bidi algorithm shows
 // "100 / 12" or "%15−". Uses invisible isolate marks; the visible text is unchanged.
 const LRI = '⁦', PDI = '⁩';
 const VALUE = String.raw`(?:\{\w+\}|\d+(?:[.,]\d+)*)`;
 const NUMBER = String.raw`[−+±]?${VALUE}(?:\s?%)?`;
-const LTR_RUN = new RegExp([String.raw`${NUMBER}\s*/\s*${NUMBER}`, String.raw`${NUMBER}\s?[–-]\s?${NUMBER}`, String.raw`[−+±]${VALUE}(?:\s?%)?`, String.raw`${VALUE}\s?%`].join('|'), 'g');
+const LTR_RUN = new RegExp([String.raw`${NUMBER}\s*/\s*${NUMBER}`, String.raw`${NUMBER}\s?[–-]\s?${NUMBER}`, String.raw`[−+±]${VALUE}(?:\s?%)?`, String.raw`${VALUE}\s?(?:%|°C)`].join('|'), 'g');
 export const bidiSafe = (template: string) => template.replace(LTR_RUN, (run) => LRI + run + PDI);
 
 const interpolate = (template: string, params: Params | undefined, format: (value: number) => string) =>
